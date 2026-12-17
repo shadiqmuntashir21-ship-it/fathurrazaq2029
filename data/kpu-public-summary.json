@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "scope": "province",
+  "province": "Sulawesi Tengah",
+  "election": "Pemilu Presiden dan Wakil Presiden 2024",
+  "election_year": 2024,
+  "source": {
+    "publisher": "KPU Provinsi Sulawesi Tengah",
+    "document": "Model D.HASIL PROVINSI-PPWP, halaman 2-1 lembar 1",
+    "url": "https://satupetadata.kpu.go.id/nfs2025/Hasil%20Pemilu%20Presiden/72/0_DC1_ppwp_191110_1710432948_23477d93-86de-4cb8-aad7-3e7b416b4946.pdf#page=2",
+    "retrieved_on": "2026-12-17",
+    "validation": "Text extracted from official document; provincial DPT and total users corroborated with KPU plenary reporting; page image retrieval unavailable."
+  },
+  "rows": [
+    {
+      "metric": "Daftar Pemilih Tetap",
+      "value": 2236703
+    },
+    {
+      "metric": "Pengguna hak pilih DPT",
+      "value": 1756761
+    },
+    {
+      "metric": "Pengguna hak pilih DPTb",
+      "value": 27567
+    },
+    {
+      "metric": "Pengguna hak pilih DPK",
+      "value": 38114
+    },
+    {
+      "metric": "Total pengguna hak pilih Pilpres",
+      "value": 1822442
+    }
+  ]
+}

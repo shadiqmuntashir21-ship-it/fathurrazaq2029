@@ -1,1 +1,11 @@
-# Atlas Sulawesi Tengah\n\nFondasi atlas publik nonpartisan: antarmuka map-first, pencarian kabupaten/kota, referensi BIG/BPS/Kemendagri. Tidak memuat data pemilih, organisasi internal, skor politik, atau kredensial.\n\n## Development\nSitus HTML/CSS/JS tanpa dependensi. Untuk endpoint `/api/boundaries`, jalankan Vercel Dev. Deploy sebagai proyek Vercel framework Other.\n\n## Sumber\n- BIG: https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_KABKOTA_AR/MapServer/0\n- BPS: https://sulteng.bps.go.id/\n- Kemendagri: https://www.kemendagri.go.id/\n\nGeometri diminta langsung dari sumber resmi via serverless proxy. Apabila tidak tersedia, antarmuka menampilkan status tidak tersedia, bukan peta fiktif. Jumlah administratif: 12 kabupaten dan 1 kota. Supabase belum digunakan pada versi statis awal.\n
+# MFR Territorial Dashboard
+
+Dashboard informasi publik Sulawesi Tengah dan dokumentasi publik bersumber. Peta interaktif BIG hingga kecamatan, navigasi, pencarian, unduhan GeoJSON, status ketersediaan data, dan arsip kronologis.
+
+## Data
+- BIG: 13 kabupaten/kota, 175 nama kecamatan unik pada pemeriksaan dataset metadata 2022. Jumlah tersebut tidak diklaim sebagai jumlah administratif terbaru.
+- BPS/Kemendagri: tautan rujukan; statistik belum diimpor.
+- `data/public-records.json`: arsip publik awal kosong; hanya catatan faktual dengan judul, tanggal ISO, nama sumber, URL HTTPS, dan ringkasan opsional. Tidak ada data fiktif atau data personal pemilih.
+
+## Development
+HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` menghasilkan preview; `main` adalah branch produksi. Supabase belum dihubungkan pada aplikasi.

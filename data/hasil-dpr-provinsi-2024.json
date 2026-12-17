@@ -1,0 +1,88 @@
+{
+  "scope": "province",
+  "election": "DPR RI 2024",
+  "province": "Sulawesi Tengah",
+  "as_of": "2024-03-16",
+  "status": "reported national plenary, subsequent amendments not reconciled",
+  "valid_votes": 1718343,
+  "invalid_votes": 98417,
+  "parties": [
+    {
+      "party": "PKB",
+      "votes": 101659
+    },
+    {
+      "party": "Gerindra",
+      "votes": 242635
+    },
+    {
+      "party": "PDI Perjuangan",
+      "votes": 136625
+    },
+    {
+      "party": "Golkar",
+      "votes": 330971
+    },
+    {
+      "party": "NasDem",
+      "votes": 256799
+    },
+    {
+      "party": "Partai Buruh",
+      "votes": 9865
+    },
+    {
+      "party": "Gelora",
+      "votes": 20981
+    },
+    {
+      "party": "PKS",
+      "votes": 100727
+    },
+    {
+      "party": "PKN",
+      "votes": 10713
+    },
+    {
+      "party": "Hanura",
+      "votes": 30995
+    },
+    {
+      "party": "Garuda",
+      "votes": 6094
+    },
+    {
+      "party": "PAN",
+      "votes": 117811
+    },
+    {
+      "party": "PBB",
+      "votes": 12354
+    },
+    {
+      "party": "Demokrat",
+      "votes": 254852
+    },
+    {
+      "party": "PSI",
+      "votes": 20924
+    },
+    {
+      "party": "Perindo",
+      "votes": 31068
+    },
+    {
+      "party": "PPP",
+      "votes": 28346
+    },
+    {
+      "party": "Partai Ummat",
+      "votes": 4924
+    }
+  ],
+  "sources": [
+    "https://news.detik.com/pemilu/d-7245109/rekapitulasi-nasional-golkar-unggul-di-sulteng-disusul-nasdem-demokrat",
+    "https://kumparan.com/kumparannews/hasil-rekapitulasi-pileg-2024-golkar-unggul-di-sulteng-22MTcheu0s7",
+    "https://sulteng.antaranews.com/berita/308238/twitter.com"
+  ]
+}

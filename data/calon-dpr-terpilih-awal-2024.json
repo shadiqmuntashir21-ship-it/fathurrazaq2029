@@ -1,0 +1,47 @@
+{
+  "scope": "province",
+  "district": "Sulawesi Tengah",
+  "election": "DPR RI 2024",
+  "status": "initial determination, not current membership",
+  "decision_date": "2024-08-25",
+  "decision": "1206/2024",
+  "source": "https://jdih.kpu.go.id/data/data_kepkpu/2024kpt1206.pdf#page=74",
+  "allocated_seats": 7,
+  "rows": [
+    {
+      "name": "Anwar Hafid",
+      "party": "Demokrat",
+      "votes": 121524
+    },
+    {
+      "name": "Beniyanto",
+      "party": "Golkar",
+      "votes": 90078
+    },
+    {
+      "name": "Longki Djanggola",
+      "party": "Gerindra",
+      "votes": 113826
+    },
+    {
+      "name": "Matindas Janusanti Rumambi",
+      "party": "PDI Perjuangan",
+      "votes": 62814
+    },
+    {
+      "name": "Muhidin Mohamad Said",
+      "party": "Golkar",
+      "votes": 154301
+    },
+    {
+      "name": "Nilam Sari Lawira",
+      "party": "NasDem",
+      "votes": 178791
+    },
+    {
+      "name": "Sarifuddin Sudding",
+      "party": "PAN",
+      "votes": 43318
+    }
+  ]
+}

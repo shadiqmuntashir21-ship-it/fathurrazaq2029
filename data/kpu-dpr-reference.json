@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "election": "DPR RI",
+  "year": 2024,
+  "publisher": "KPU",
+  "scope": "national legal references",
+  "status": "reference_only",
+  "checked_on": "2026-12-17",
+  "documents": [
+    {
+      "number": "360/2024",
+      "title": "Penetapan hasil Pemilu 2024",
+      "url": "https://jdih.kpu.go.id/keputusan-kpu/detail/V247eEiVzv0XT1d6ezl5E1JyVE1wVHR1VnpoZm1ycnRrS01HZ0E9PQ",
+      "note": "Keputusan induk · 20 Maret 2024"
+    },
+    {
+      "number": "1050/2024",
+      "title": "Perubahan pertama",
+      "url": "https://jdih.kpu.go.id/keputusan-kpu/detail/JdQvSWLXHi4YnrWXqb2jRUdSMDVwem4xYnFtdjkrRzcrdCtxTnc9PQ",
+      "note": "Keputusan perubahan"
+    },
+    {
+      "number": "1060/2024",
+      "title": "Perubahan kedua",
+      "url": null,
+      "note": "Tercatat pada halaman keputusan induk; tautan lama tidak aktif"
+    },
+    {
+      "number": "1192/2024",
+      "title": "Perubahan ketiga",
+      "url": null,
+      "note": "Tercatat pada halaman keputusan induk; tautan lama tidak aktif"
+    }
+  ],
+  "note": "Tidak berisi hasil suara terstruktur. Angka DPR RI belum diimpor dan dokumen perubahan harus diperiksa sebelum menyatakan hasil final."
+}

@@ -15,3 +15,6 @@ HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` mengha
 - Kota Palu: `PALU - FIX.pdf`, 1.072 TPS, 125 caleg, 134.000 nilai suara, total suara pribadi 175.369.
 - Pemeriksaan seluruh perolehan suara: MD5 `bef4e2e0e90bb27a7da8f559f65722f9` dari urutan kode TPS, candidate_id, suara. Hasil database identik dengan ekstraksi PDF. Tidak mencakup suara partai saja.
 - Schema: `supabase/migrations/20261218_dpr2024_historical_results.sql`; RLS baca-saja, dataset diterbitkan setelah pemeriksaan. Data sumber berisi hasil agregat publik, bukan informasi individu pemilih.
+
+## Peta tematik dan ketahanan geometri
+Snapshot BIG diperoleh 18 Desember 2026 melalui API peta aplikasi: 13 kabupaten/kota Sulteng, 8 kecamatan dan 46 kelurahan Palu; metadata dan edisi sumber dipertahankan. Salinan disimpan di `data/geo/` agar level tersebut dapat ditampilkan tanpa panggilan BIG langsung. Peta historis menampilkan total suara pribadi caleg atau jumlah TPS; wilayah tanpa dataset berwarna abu-abu dan tidak dianggap nol. Data dan batas bersifat historis/indikatif, bukan proyeksi dukungan.

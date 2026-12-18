@@ -1,0 +1,18 @@
+create table public.dpr2024_datasets (region_code text primary key, region_name text not null, source_filename text not null, source_sha256 text not null, source_note text not null, published boolean not null default false, imported_at timestamptz not null default now());
+create table public.dpr2024_candidates (candidate_id int primary key, party_number int not null, party text not null, candidate_number int not null, name text not null, unique(party_number,candidate_number));
+create table public.dpr2024_tps (tps_code text primary key check(tps_code ~ '^[0-9]{13}$'), region_code text not null references public.dpr2024_datasets(region_code), district text not null, village text not null, tps_number int not null check(tps_number>0), source_page int not null, candidate_votes_total int not null check(candidate_votes_total>=0), unique(region_code,district,village,tps_number));
+create table public.dpr2024_votes (tps_code text not null references public.dpr2024_tps(tps_code), candidate_id int not null references public.dpr2024_candidates(candidate_id), votes int not null check(votes>=0), primary key(tps_code,candidate_id));
+create index dpr2024_votes_candidate_idx on public.dpr2024_votes(candidate_id);
+create index dpr2024_tps_region_idx on public.dpr2024_tps(region_code,district,village);
+alter table public.dpr2024_datasets enable row level security;
+alter table public.dpr2024_candidates enable row level security;
+alter table public.dpr2024_tps enable row level security;
+alter table public.dpr2024_votes enable row level security;
+revoke all on public.dpr2024_datasets,public.dpr2024_candidates,public.dpr2024_tps,public.dpr2024_votes from anon,authenticated;
+grant select on public.dpr2024_datasets,public.dpr2024_candidates,public.dpr2024_tps,public.dpr2024_votes to anon,authenticated;
+create policy historical_dataset_read on public.dpr2024_datasets for select to anon,authenticated using (published);
+create policy historical_candidate_read on public.dpr2024_candidates for select to anon,authenticated using (exists(select 1 from public.dpr2024_datasets where published));
+create policy historical_tps_read on public.dpr2024_tps for select to anon,authenticated using (exists(select 1 from public.dpr2024_datasets d where d.region_code=dpr2024_tps.region_code and d.published));
+create policy historical_votes_read on public.dpr2024_votes for select to anon,authenticated using (exists(select 1 from public.dpr2024_tps t where t.tps_code=dpr2024_votes.tps_code));
+create view public.dpr2024_locations with (security_invoker=true) as select region_code,district,village,count(*)::int as tps_count,sum(candidate_votes_total)::bigint as candidate_votes_total from public.dpr2024_tps group by region_code,district,village;
+revoke all on public.dpr2024_locations from anon,authenticated; grant select on public.dpr2024_locations to anon,authenticated;

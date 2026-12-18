@@ -8,4 +8,10 @@ Dashboard informasi publik Sulawesi Tengah dan dokumentasi publik bersumber. Pet
 - `data/public-records.json`: arsip publik awal kosong; hanya catatan faktual dengan judul, tanggal ISO, nama sumber, URL HTTPS, dan ringkasan opsional. Tidak ada data fiktif atau data personal pemilih.
 
 ## Development
-HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` menghasilkan preview; `main` adalah branch produksi. Supabase belum dihubungkan pada aplikasi.
+HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` menghasilkan preview; `main` adalah branch produksi. Supabase dihubungkan pada preview melalui API baca-saja `/api/dpr2024` dan halaman `/tps.html`. Konfigurasi Vercel: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (bukan service-role).
+
+
+## Dataset historis DPR RI 2024
+- Kota Palu: `PALU - FIX.pdf`, 1.072 TPS, 125 caleg, 134.000 nilai suara, total suara pribadi 175.369.
+- Pemeriksaan seluruh perolehan suara: MD5 `bef4e2e0e90bb27a7da8f559f65722f9` dari urutan kode TPS, candidate_id, suara. Hasil database identik dengan ekstraksi PDF. Tidak mencakup suara partai saja.
+- Schema: `supabase/migrations/20261218_dpr2024_historical_results.sql`; RLS baca-saja, dataset diterbitkan setelah pemeriksaan. Data sumber berisi hasil agregat publik, bukan informasi individu pemilih.

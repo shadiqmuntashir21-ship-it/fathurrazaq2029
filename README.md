@@ -18,3 +18,5 @@ HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` mengha
 
 ## Peta tematik dan ketahanan geometri
 Snapshot BIG diperoleh 18 Desember 2026 melalui API peta aplikasi: 13 kabupaten/kota Sulteng, 8 kecamatan dan 46 kelurahan Palu; metadata dan edisi sumber dipertahankan. Salinan disimpan di `data/geo/` agar level tersebut dapat ditampilkan tanpa panggilan BIG langsung. Peta historis menampilkan total suara pribadi caleg atau jumlah TPS; wilayah tanpa dataset berwarna abu-abu dan tidak dianggap nol. Data dan batas bersifat historis/indikatif, bukan proyeksi dukungan.
+
+Peta historis dapat difilter per partai dan per caleg. Panel wilayah menghitung persentase terhadap seluruh suara pribadi caleg, menampilkan caleg teratas, serta menyediakan peringkat lengkap 18 partai dan 125 caleg. Agregat partai pada dashboard adalah penjumlahan suara pribadi caleg, bukan total resmi partai, karena dataset sumber belum memuat suara yang dicoblos langsung pada lambang partai. TPS dapat ditelusuri melalui browser data; titik geografis TPS belum dipetakan karena koordinat TPS tidak tersedia pada dataset dan tidak digantikan dengan data dummy.

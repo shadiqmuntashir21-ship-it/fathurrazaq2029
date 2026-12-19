@@ -1,0 +1,2 @@
+create index dpr2024_geo_candidate_agg_candidate_idx
+on public.dpr2024_geo_candidate_agg(candidate_id);

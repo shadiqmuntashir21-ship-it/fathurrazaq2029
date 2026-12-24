@@ -1,0 +1,236 @@
+'use strict';
+const M=MapAnalytics, metricControl=$('history-metric'), partyControl=$('history-party'), candidateControl=$('history-candidate'), historyTab=$('layer-history');
+const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0}), pct=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
+const neutral='#9ca8b8', tie='#475569', scale=['#dbeafe','#93c5fd','#3b82f6','#1e40af'];
+const datasets=new Map(), aggregates=new Map();
+let catalog=[],loaded=false,failures=0,loading=false;
+const key=(region,district='',village='')=>[region,district,village].map(M.normalize).join('|');
+function indexDataset(ds,records){
+  const groups=new Map();
+  for(const r of records){
+    for(const k of [key(ds.region_name),key(ds.region_name,r.district),key(ds.region_name,r.district,r.village)]){
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push(r);
+    }
+  }
+  for(const [k,rs] of groups)aggregates.set(k,M.summarize(rs));
+  if(records.length)datasets.set(M.normalize(ds.region_name),ds);
+}
+function stats(name){
+  return aggregates.get(activeDistrict?key(activeRegion,activeDistrict,name):activeRegion?key(activeRegion,name):key(name))||null;
+}
+function scopeDataset(){return datasets.get(M.normalize(activeRegion||selected));}
+function mode(){return metricControl.value;}
+function category(){return ['party_leader','candidate_leader'].includes(mode());}
+function percent(){return ['share','margin'].includes(mode());}
+function filterLabel(){
+  const c=catalog.find(c=>String(c.candidate_id)===candidateControl.value);
+  const p=catalog.find(c=>String(c.party_number)===partyControl.value);
+  return c?.name||(p?'Caleg '+p.party:'Seluruh caleg');
+}
+function metricLabel(){
+  return ({party_leader:'Partai dengan akumulasi suara caleg tertinggi',candidate_leader:'Caleg suara pribadi tertinggi',share:'Persentase suara · '+filterLabel(),margin:'Selisih dua caleg teratas (% suara pribadi)',tps_count:'Jumlah TPS',candidate_votes_total:'Suara pribadi · '+filterLabel()})[mode()];
+}
+function value(s){return M.metric(s,mode(),partyControl.value,candidateControl.value)}
+function label(v){
+  if(v===null)return 'Data belum tersedia';
+  if(category())return v.tied?'Seri · '+fmt(v.entry.votes)+' suara':v.entry.name+' · '+fmt(v.entry.votes)+' suara';
+  return percent()?pct(v):fmt(v)+(mode()==='tps_count'?' TPS':' suara');
+}
+function candidateColor(id){
+  const i=catalog.findIndex(c=>String(c.candidate_id)===id);
+  return 'hsl('+((Math.max(i,0)*137.508)%360).toFixed(1)+', 62%, 43%)';
+}
+function categoricalColor(v){return v===null?neutral:v.tied?tie:mode()==='party_leader'?M.partyColor(v.entry.id):candidateColor(v.entry.id);}
+function scaleConfig(values){
+  const hi=percent()?100:Math.max(0,...values.filter(v=>typeof v==='number'));
+  const bounds=Array.from({length:4},(_,i)=>percent()?hi*(i+1)/4:Math.ceil(hi*(i+1)/4));
+  return {hi,bounds};
+}
+function numericColor(v,b){
+  if(v===null)return neutral;
+  const idx=b.bounds.findIndex(x=>v<=x);
+  return scale[idx<0?3:idx];
+}
+function paint(){
+  const active=mapMode==='history';
+  historyTab.classList.toggle('active',active);
+  historyTab.setAttribute('aria-pressed',String(active));
+  metricControl.disabled=!active||!loaded;
+  const filters=active&&loaded&&['candidate_votes_total','share'].includes(mode());
+  partyControl.disabled=candidateControl.disabled=!filters;
+  const visible=rows.map(r=>({name:r.name,value:value(stats(r.name))})), lookup=new Map(visible.map(r=>[r.name,r.value])), bins=scaleConfig(visible.map(r=>r.value));
+  const keys=new Map();
+  for(const p of svg.querySelectorAll('path[data-name]')){
+    const v=lookup.get(p.dataset.name)??null;
+    const color=category()?categoricalColor(v):numericColor(v,bins);
+    p.style.fill=active?color:'';
+    p.classList.toggle('history-path',active);
+    p.classList.toggle('history-missing',active&&v===null);
+    p.setAttribute('aria-label',p.dataset.name+(active?' · '+label(v):''));
+    const title=p.querySelector('title');
+    if(title)title.textContent=p.dataset.name+(active?' · '+label(v):'');
+    if(category()&&v!==null)keys.set(v.tied?'Seri':v.entry.name,color);
+  }
+  if(!active)return;
+  frame.dataset.mode='history';
+  const items=[];
+  if(category()){
+    for(const [name,color] of keys)items.push(legendItem(name,color));
+  }else if(visible.some(r=>r.value!==null)){
+    let start=0;
+    for(let i=0;i<4;i++){
+      const end=bins.bounds[i];
+      if(end<start||i>0&&end===bins.bounds[i-1])continue;
+      const f=percent()?pct:fmt;
+      items.push(legendItem(start===end?f(end):(percent()&&i>0?'>':'')+f(start)+' – '+f(end),scale[i]));
+      start=percent()?end:end+1;
+    }
+  }
+  items.push(legendItem('Data tidak tersedia',neutral));
+  legend.replaceChildren(...items);
+  $('map-status').textContent=loading?'Memuat hasil historis…':failures?'Sebagian data gagal dimuat':metricLabel();
+}
+function decorateList(){
+  if(mapMode!=='history')return;
+  for(const button of list.querySelectorAll('.region-row')){
+    const name=button.querySelector('span')?.textContent, small=button.querySelector('small');
+    if(small)small.textContent=label(value(stats(name)));
+  }
+}
+function rankChart(title,entries,total,kind){
+  const section=el('section','','analysis-rank');
+  section.append(el('h4',title));
+  const limit=Math.min(entries.length,5);
+  const items=el('div','','analysis-rank-items');
+  function draw(count){
+    items.replaceChildren();
+    for(const r of entries.slice(0,count)){
+      const row=el('div','','analysis-rank-item');
+      const top=el('div','','analysis-rank-label');
+      top.append(el('span',r.name+(kind==='candidate'?' · '+r.party:'')),el('strong',fmt(r.votes)));
+      const track=el('div','','analysis-track'), bar=el('div','','analysis-bar');
+      bar.style.width=(total?100*r.votes/total:0)+'%';
+      bar.style.background=M.partyColor(kind==='candidate'?r.partyId:r.id);
+      track.append(bar);
+      row.append(top,track,el('small',total?pct(100*r.votes/total)+' dari suara pribadi':'Tidak ada suara pribadi'));
+      items.append(row);
+    }
+  }
+  draw(limit);section.append(items);
+  if(entries.length>limit){
+    const toggle=el('button','Lihat semua ('+entries.length+')','rank-toggle');
+    toggle.type='button';toggle.setAttribute('aria-expanded','false');
+    toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';draw(open?entries.length:limit);toggle.textContent=open?'Tampilkan 5 teratas':'Lihat semua ('+entries.length+')';toggle.setAttribute('aria-expanded',String(open));};
+    section.append(toggle);
+  }
+  return section;
+}
+function detailPanel(){
+  detail.querySelector('.historical-detail')?.remove();
+  if(!selected||mapMode!=='history')return;
+  const s=stats(selected), box=el('div','','historical-detail');
+  if(!s){box.append(el('p',loading?'Memuat hasil historis…':'Data historis untuk wilayah ini belum tersedia.'));detail.append(box);return;}
+  const hero=el('div','','h-detail-hero'), votes=el('div',''), stations=el('div','');
+  votes.append(el('small','Total suara pribadi'),el('strong',fmt(s.total)));
+  stations.append(el('small','Cakupan TPS'),el('strong',fmt(s.tps)));
+  hero.append(votes,stations); box.append(hero);
+  const current=el('div','','analysis-current');
+  current.append(el('small',metricLabel()),el('strong',label(value(s))));
+  box.append(current);
+  const winner=M.leader(s.candidates);
+  if(winner){
+    const leader=el('div','','h-top-candidate');
+    leader.append(el('small',winner.tied?'Peringkat teratas seri':'Caleg suara pribadi tertinggi'),el('b',winner.entry.name),el('span',winner.entry.party+' · '+fmt(winner.entry.votes)+' suara'));
+    if(winner.margin!==null)leader.append(el('span','Selisih peringkat 1 dan 2: '+fmt(winner.margin)+' suara ('+pct(s.total?100*winner.margin/s.total:0)+')','h-margin'));
+    box.append(leader);
+  }
+  box.append(rankChart('Caleg · suara pribadi',s.candidates,s.total,'candidate'),rankChart('Partai · akumulasi caleg',s.parties,s.total,'party'));
+  const peers=rows.filter(r=>r.name!==selected&&stats(r.name));
+  if(peers.length){
+    const compare=el('section','','analysis-rank'), heading=el('h4','Perbandingan wilayah historis');
+    const picker=document.createElement('select');picker.setAttribute('aria-label','Bandingkan dengan wilayah');
+    picker.append(new Option('Pilih wilayah pembanding',''),...peers.map(r=>new Option(r.name,r.name)));
+    const result=el('div','','compare-result');
+    picker.onchange=()=>{
+      result.replaceChildren();
+      const other=stats(picker.value);if(!other)return;
+      for(const [name,summary] of [[selected,s],[picker.value,other]]){
+        const row=el('div','','compare-row');
+        row.append(el('b',name),el('span',fmt(summary.total)+' suara pribadi'),el('span',fmt(summary.tps)+' TPS'),el('small',metricLabel()+': '+label(value(summary))));
+        result.append(row);
+      }
+    };
+    compare.append(heading,picker,result);box.append(compare);
+  }
+  const ds=scopeDataset();
+  if(ds){
+    const params=new URLSearchParams({region:ds.region_code});
+    if(activeRegion)params.set('district',activeDistrict||selected);
+    if(activeDistrict)params.set('village',selected);
+    const link=el('a','Telusuri data per TPS →','h-detail-link');link.href='/tps.html?'+params;box.append(link);
+    box.append(el('p','Sumber: '+ds.source_filename+(ds.source_note?' · '+ds.source_note:''),'h-scope-note'));
+  }
+  box.append(el('p','Akumulasi partai hanya suara pribadi caleg, bukan total resmi suara partai. Persentase bukan tingkat partisipasi pemilih.','h-scope-note'));
+  detail.append(box);
+}
+function updateCandidates(){
+  const prior=candidateControl.value;
+  const available=catalog.filter(c=>!partyControl.value||String(c.party_number)===partyControl.value);
+  candidateControl.replaceChildren(new Option('Semua caleg',''),...available.map(c=>new Option(c.name+' · '+c.party+' · No. '+c.candidate_number,String(c.candidate_id))));
+  if(available.some(c=>String(c.candidate_id)===prior))candidateControl.value=prior;
+}
+function setupCatalog(){
+  const parties=new Map(catalog.map(c=>[String(c.party_number),c.party]));
+  partyControl.replaceChildren(new Option('Semua partai',''),...[...parties.entries()].sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,name])=>new Option(id+' · '+name,id)));
+  updateCandidates();
+}
+function refresh(){renderList();updateMapStyle();}
+const originalStyle=updateMapStyle;
+updateMapStyle=function(){originalStyle();paint();decorateList();detailPanel();};
+const originalList=renderList;
+renderList=function(){originalList();decorateList();};
+const originalSelect=select;
+select=function(name,fromMap=false){originalSelect(name,fromMap);paint();detailPanel();};
+historyTab.onclick=()=>{mapMode='history';refresh();};
+adminTab.onclick=()=>{mapMode='admin';refresh();};
+typeTab.onclick=()=>{mapMode='type';refresh();};
+labelToggle.onchange=()=>updateMapStyle();
+metricControl.onchange=refresh;
+partyControl.onchange=()=>{candidateControl.value='';updateCandidates();refresh();};
+candidateControl.onchange=refresh;
+svg.addEventListener('pointermove',e=>{
+  if(mapMode!=='history'||tooltip.hidden)return;
+  const path=e.target.closest?.('path[data-name]');
+  if(path)tooltip.append(el('small',label(value(stats(path.dataset.name)))));
+});
+async function get(mode,params={}){
+  const response=await fetch('/api/dpr2024?'+new URLSearchParams({mode,...params}),{signal:AbortSignal.timeout(22000)});
+  const data=await response.json();
+  if(!response.ok||!Array.isArray(data))throw Error('Data tidak tersedia');
+  return data;
+}
+async function loadHistory(){
+  if(loading)return;
+  loading=true;loaded=false;failures=0;datasets.clear();aggregates.clear();updateMapStyle();
+  $('history-retry').hidden=true;
+  try{
+    const [all,cat]=await Promise.all([get('datasets'),get('catalog')]);
+    catalog=cat;setupCatalog();
+    // Limit concurrent requests to avoid saturating the database.
+    let cursor=0;
+    await Promise.all(Array.from({length:Math.min(3,all.length)},async()=>{
+      while(cursor<all.length){
+        const ds=all[cursor++];
+        try{const records=await get('geography',{region:ds.region_code});if(!records.length){failures++;continue;}indexDataset(ds,records);}
+        catch{failures++;}
+      }
+    }));
+    let tps=0,total=0;
+    for(const ds of datasets.values()){const s=aggregates.get(key(ds.region_name));tps+=s.tps;total+=s.total;}
+    $('h-regions').textContent=fmt(datasets.size)+' / 13';$('h-tps').textContent=datasets.size?fmt(tps):'—';$('h-total').textContent=datasets.size?fmt(total):'—';
+  }catch{failures++;$('h-regions').textContent=$('h-tps').textContent=$('h-total').textContent='—';}
+  finally{loading=false;loaded=true;$('history-retry').hidden=!failures;refresh();}
+}
+$('history-retry').onclick=loadHistory;
+mapMode='history';updateMapStyle();loadHistory();

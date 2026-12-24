@@ -1,0 +1,23 @@
+'use strict';
+const test=require('node:test'), assert=require('node:assert/strict'), M=require('../map-analytics.js');
+const row=(id,party,village,votes,tps)=>({candidate_id:id,party_number:party,party:'Partai '+party,name:'Caleg '+id,candidate_number:id,district:'Palu Timur',village,personal_votes:votes,tps_count:tps});
+test('aggregates candidate votes, party sums and unique TPS without duplication',()=>{
+  const s=M.summarize([row(1,1,'Lolu Selatan',60,3),row(2,2,'Lolu Selatan',20,3),row(1,1,'Lolu Utara',10,2),row(2,2,'Lolu Utara',40,2)]);
+  assert.equal(s.total,130);assert.equal(s.tps,5);
+  assert.equal(M.leader(s.candidates).entry.id,'1');assert.equal(M.leader(s.candidates).margin,10);
+  assert.equal(M.metric(s,'candidate_votes_total','2',''),60);
+  assert.equal(M.metric(s,'share','1','1'),70/130*100);
+  assert.equal(M.metric(s,'margin'),100*10/130);
+});
+test('ties and missing data are not fabricated as a win or zero',()=>{
+  assert.equal(M.summarize([]),null);
+  assert.equal(M.metric(null,'tps_count'),null);
+  const s=M.summarize([row(1,1,'Lolu Selatan',5,1),row(2,2,'Lolu Selatan',5,1)]);
+  assert.equal(M.leader(s.candidates).tied,true);
+  assert.equal(M.metric(s,'margin'),0);
+  assert.equal(M.leader(M.summarize([row(1,1,'X',0,1)]).candidates),null);
+});
+test('normalizes administrative names and preserves numeric distinctions',()=>{
+  assert.equal(M.normalize('Kota Palu'),M.normalize('Palu'));
+  assert.notEqual(M.normalize('Desa 1'),M.normalize('Desa 2'));
+});

@@ -20,3 +20,11 @@ HTML/CSS/JS tanpa dependensi, Vercel serverless untuk API peta. `develop` mengha
 Snapshot BIG diperoleh 18 Desember 2026 melalui API peta aplikasi: 13 kabupaten/kota Sulteng, 8 kecamatan dan 46 kelurahan Palu; metadata dan edisi sumber dipertahankan. Salinan disimpan di `data/geo/` agar level tersebut dapat ditampilkan tanpa panggilan BIG langsung. Peta historis menampilkan total suara pribadi caleg atau jumlah TPS; wilayah tanpa dataset berwarna abu-abu dan tidak dianggap nol. Data dan batas bersifat historis/indikatif, bukan proyeksi dukungan.
 
 Peta historis dapat difilter per partai dan per caleg. Panel wilayah menghitung persentase terhadap seluruh suara pribadi caleg, menampilkan caleg teratas, serta menyediakan peringkat lengkap 18 partai dan 125 caleg. Agregat partai pada dashboard adalah penjumlahan suara pribadi caleg, bukan total resmi partai, karena dataset sumber belum memuat suara yang dicoblos langsung pada lambang partai. TPS dapat ditelusuri melalui browser data; titik geografis TPS belum dipetakan karena koordinat TPS tidak tersedia pada dataset dan tidak digantikan dengan data dummy.
+
+## Atlas hasil historis
+- Lapisan: akumulasi caleg partai tertinggi, caleg tertinggi, jumlah dan persentase suara pribadi, selisih dua caleg teratas sebagai persentase semua suara pribadi, serta jumlah TPS. Warna kategori membedakan entitas, bukan warna resmi partai. Seri ditandai tersendiri.
+- Filter partai/caleg berlaku pada jumlah dan persentase suara pribadi. Peringkat dan selisih dua caleg teratas selalu dihitung dari seluruh caleg di wilayah tersebut.
+- Agregat disusun sekali per wilayah pada saat data diterima, bukan dihitung ulang setiap kali pointer bergerak. Maksimal tiga permintaan geografi berjalan bersamaan; gagal muat dapat dicoba ulang.
+- Perbandingan wilayah hanya tersedia jika kedua wilayah memiliki data pada tingkat administratif yang sama.
+- Tidak ada proyeksi, informasi individu pemilih, atau koordinat TPS buatan. Cakupan ditampilkan sesuai dataset yang berhasil dimuat.
+- Tes perhitungan: `node --test tests/map-analytics.test.js`. Tes browser opsional: `node --test tests/map-browser.test.js` dengan Playwright dan Chromium terpasang (atur `CHROMIUM_PATH` jika diperlukan). Data fixture tes bukan hasil pemilu dan tidak digunakan dalam aplikasi.

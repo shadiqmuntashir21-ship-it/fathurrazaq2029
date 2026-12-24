@@ -3,7 +3,7 @@ const M=MapAnalytics, metricControl=$('history-metric'), partyControl=$('history
 const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0}), pct=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
 const neutral='#9ca8b8', tie='#475569', scale=['#dbeafe','#93c5fd','#3b82f6','#1e40af'];
 const datasets=new Map(), aggregates=new Map();
-let catalog=[],loaded=false,failures=0,loading=false;
+let catalog=[],loaded=false,failures=0,loading=false, snapshotTried=false, snapshotDate='', expectedRegions=0;
 const key=(region,district='',village='')=>[region,district,village].map(M.normalize).join('|');
 function indexDataset(ds,records){
   const groups=new Map();
@@ -13,7 +13,10 @@ function indexDataset(ds,records){
       groups.get(k).push(r);
     }
   }
-  for(const [k,rs] of groups)aggregates.set(k,M.summarize(rs));
+  const next=new Map([...groups].map(([k,rs])=>[k,M.summarize(rs)]));
+  const prefix=M.normalize(ds.region_name)+'|';
+  for(const k of aggregates.keys())if(k.startsWith(prefix))aggregates.delete(k);
+  for(const [k,s] of next)aggregates.set(k,s);
   if(records.length)datasets.set(M.normalize(ds.region_name),ds);
 }
 function stats(name){
@@ -89,7 +92,7 @@ function paint(){
   }
   items.push(legendItem('Data tidak tersedia',neutral));
   legend.replaceChildren(...items);
-  $('map-status').textContent=loading?'Memuat hasil historis…':failures?'Sebagian data gagal dimuat':metricLabel();
+  $('map-status').textContent=loading?(datasets.size?'Data tersedia · menyelaraskan API ('+datasets.size+'/'+(expectedRegions||datasets.size)+')':'Memuat hasil historis…'):failures?(datasets.size?'Data terakhir tersedia'+(snapshotDate?' · '+snapshotDate:'')+' · pembaruan belum lengkap':'Data gagal dimuat · coba ulang'):metricLabel();
 }
 function decorateList(){
   if(mapMode!=='history')return;
@@ -181,8 +184,10 @@ function updateCandidates(){
   if(available.some(c=>String(c.candidate_id)===prior))candidateControl.value=prior;
 }
 function setupCatalog(){
+  const prior=partyControl.value;
   const parties=new Map(catalog.map(c=>[String(c.party_number),c.party]));
   partyControl.replaceChildren(new Option('Semua partai',''),...[...parties.entries()].sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,name])=>new Option(id+' · '+name,id)));
+  if(parties.has(prior))partyControl.value=prior;
   updateCandidates();
 }
 function refresh(){renderList();updateMapStyle();}
@@ -210,27 +215,57 @@ async function get(mode,params={}){
   if(!response.ok||!Array.isArray(data))throw Error('Data tidak tersedia');
   return data;
 }
+function updateCoverage(){
+  let tps=0,total=0;
+  for(const ds of datasets.values()){const s=aggregates.get(key(ds.region_name));if(s){tps+=s.tps;total+=s.total;}}
+  $('h-regions').textContent=datasets.size?fmt(datasets.size)+' / 13':loading?'Memuat…':'—';
+  $('h-tps').textContent=datasets.size?fmt(tps):'—';
+  $('h-total').textContent=datasets.size?fmt(total):'—';
+  loaded=datasets.size>0;
+  refresh();
+}
+async function loadSnapshot(){
+  if(snapshotTried)return;
+  snapshotTried=true;
+  try{
+    const response=await fetch('/data/history-snapshot-20261224.json',{signal:AbortSignal.timeout(8000)});
+    if(!response.ok)return;
+    const snapshot=await response.json();
+    if(!Array.isArray(snapshot.catalog)||!Array.isArray(snapshot.datasets)||typeof snapshot.groups!=='object')return;
+    catalog=snapshot.catalog;setupCatalog();expectedRegions=snapshot.datasets.length;
+    for(const ds of snapshot.datasets){
+      const records=M.decodeGeography(snapshot.groups[ds.region_code],catalog);
+      if(records.length)indexDataset(ds,records);
+    }
+    snapshotDate=snapshot.date;updateCoverage();
+  }catch(error){console.warn('Historical snapshot unavailable',error.message);}
+}
 async function loadHistory(){
   if(loading)return;
-  loading=true;loaded=false;failures=0;datasets.clear();aggregates.clear();updateMapStyle();
+  loading=true;failures=0;updateMapStyle();
   $('history-retry').hidden=true;
   try{
+    await loadSnapshot();
     const [all,cat]=await Promise.all([get('datasets'),get('catalog')]);
-    catalog=cat;setupCatalog();
+    catalog=cat;setupCatalog();expectedRegions=all.length;
+    // A successful catalog request is authoritative for publication status.
+    const published=new Set(all.map(ds=>M.normalize(ds.region_name)));
+    for(const [name] of datasets)if(!published.has(name)){
+      datasets.delete(name);
+      for(const k of aggregates.keys())if(k.startsWith(name+'|'))aggregates.delete(k);
+    }
+    updateCoverage();
     // Limit concurrent requests to avoid saturating the database.
     let cursor=0;
     await Promise.all(Array.from({length:Math.min(3,all.length)},async()=>{
       while(cursor<all.length){
         const ds=all[cursor++];
-        try{const groups=await get('geography_compact',{region:ds.region_code});const records=M.decodeGeography(groups,catalog);if(!records.length){failures++;continue;}indexDataset(ds,records);}
+        try{const groups=await get('geography_compact',{region:ds.region_code});const records=M.decodeGeography(groups,catalog);if(!records.length){failures++;continue;}indexDataset(ds,records);updateCoverage();}
         catch{failures++;}
       }
     }));
-    let tps=0,total=0;
-    for(const ds of datasets.values()){const s=aggregates.get(key(ds.region_name));tps+=s.tps;total+=s.total;}
-    $('h-regions').textContent=fmt(datasets.size)+' / 13';$('h-tps').textContent=datasets.size?fmt(tps):'—';$('h-total').textContent=datasets.size?fmt(total):'—';
-  }catch{failures++;$('h-regions').textContent=$('h-tps').textContent=$('h-total').textContent='—';}
-  finally{loading=false;loaded=true;$('history-retry').hidden=!failures;refresh();}
+  }catch(error){failures++;console.warn('Historical sync unavailable',error.message);}
+  finally{loading=false;$('history-retry').hidden=!failures;updateCoverage();}
 }
 $('history-retry').onclick=loadHistory;
 mapMode='history';updateMapStyle();loadHistory();

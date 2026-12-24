@@ -1,0 +1,6 @@
+# Atlas boundary source
+Regional snapshots derived from [cahyadsn/wilayah_boundaries](https://github.com/cahyadsn/wilayah_boundaries), MIT license (see LICENSE), based on BIG administrative geometry and Kemendagri 2025 reference. Retrieved 2026-12-24. Source SQL: db/kec/wilayah_boundaries_kec_72.sql and db/kel/72/wilayah_boundaries_kel_72.*.sql. Source coordinates use latitude/longitude; converted to WGS84 GeoJSON longitude/latitude, rounded to five decimal places, preserving polygon ring structure. No synthetic geometries. Simplified indicative boundaries for visualization, not authoritative legal delineation or frozen 2024 boundaries. Existing Palu BIG files remain preferred.
+
+Coverage: 13 regencies/city, 177 districts and 2,017 villages. Published historical data groups: 818/818 unique district/village names matched under the application's normalization. The other regions have geographic boundaries only until historical results are published.
+
+Bundle format: JSON containing gzip-compressed UTF-8 JSON, base64 encoded. Decoded payload has districts (FeatureCollection) and villages (FeatureCollection indexed by district code). No external service call when navigating from a successfully loaded bundle.

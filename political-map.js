@@ -222,7 +222,7 @@ async function loadHistory(){
     await Promise.all(Array.from({length:Math.min(3,all.length)},async()=>{
       while(cursor<all.length){
         const ds=all[cursor++];
-        try{const records=await get('geography',{region:ds.region_code});if(!records.length){failures++;continue;}indexDataset(ds,records);}
+        try{const groups=await get('geography_compact',{region:ds.region_code});const records=M.decodeGeography(groups,catalog);if(!records.length){failures++;continue;}indexDataset(ds,records);}
         catch{failures++;}
       }
     }));

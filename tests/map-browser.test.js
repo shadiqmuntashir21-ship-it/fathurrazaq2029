@@ -13,7 +13,7 @@ test('historical map, filters, drill-down and responsive layout',async()=>{
     await page.route('http://atlas.test/**',async route=>{
       const u=new URL(route.request().url());
       if(u.pathname==='/api/dpr2024'){
-        const mode=u.searchParams.get('mode'), body=mode==='datasets'?[{region_code:'7271',region_name:'Kota Palu',source_filename:'Fixture test only'}]:mode==='catalog'?catalog:records;
+        const mode=u.searchParams.get('mode'), body=mode==='datasets'?[{region_code:'7271',region_name:'Kota Palu',source_filename:'Fixture test only'}]:mode==='catalog'?catalog:require('../api/dpr2024.js').compactGeography(records);
         return route.fulfill({json:body});
       }
       const file=path.join(root,u.pathname==='/'?'index.html':u.pathname.slice(1));

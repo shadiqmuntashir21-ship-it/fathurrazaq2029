@@ -41,6 +41,20 @@ const MapAnalytics = (() => {
     if(mode==='candidate_leader') return leader(s.candidates);
     return n;
   }
-  return {normalize,partyColor,summarize,leader,filtered,metric};
+  function decodeGeography(groups,catalog) {
+    const byId=new Map(catalog.map(c=>[Number(c.candidate_id),c])), rows=[];
+    for(const [district,village,tps_count,values] of groups){
+      const seen=new Set();
+      for(const [id,personal_votes] of values){
+        const c=byId.get(id);
+        if(!c||seen.has(id)||!Number.isInteger(personal_votes)||personal_votes<0)throw Error('Invalid geography data');
+        seen.add(id);
+        rows.push({...c,district,village,tps_count,personal_votes});
+      }
+      if(seen.size!==byId.size)throw Error('Incomplete geography data');
+    }
+    return rows;
+  }
+  return {normalize,partyColor,summarize,leader,filtered,metric,decodeGeography};
 })();
 if(typeof module!=='undefined') module.exports=MapAnalytics;

@@ -21,3 +21,11 @@ test('normalizes administrative names and preserves numeric distinctions',()=>{
   assert.equal(M.normalize('Kota Palu'),M.normalize('Palu'));
   assert.notEqual(M.normalize('Desa 1'),M.normalize('Desa 2'));
 });
+test('compact transfer preserves votes, TPS and candidate metadata',()=>{
+  const {compactGeography}=require('../api/dpr2024.js');
+  const records=[row(1,1,'Lolu Selatan',60,3),row(2,2,'Lolu Selatan',0,3),row(1,1,'Lolu Utara',5,2),row(2,2,'Lolu Utara',11,2)];
+  const catalog=records.slice(0,2).map(({candidate_id,party_number,party,name,candidate_number})=>({candidate_id,party_number,party,name,candidate_number}));
+  const compact=compactGeography(records);
+  assert.deepEqual(M.summarize(M.decodeGeography(compact,catalog)),M.summarize(records));
+  assert.throws(()=>M.decodeGeography([['X','Y',1,[[1,0]]]],catalog),/Incomplete/);
+});

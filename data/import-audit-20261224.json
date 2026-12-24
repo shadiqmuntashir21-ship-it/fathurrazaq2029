@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-24",
+  "scope": "DPR RI 2024, candidate-personal votes only. Internal PDF extraction and database reconciliation; not an independent KPU original-form audit. MD5 ordered tps_code:candidate_id:votes; excluding NA.",
+  "notes": [
+    "Poso: six TPS contain unavailable values; 10 higher-level discrepancies; withheld.",
+    "Parigi Moutong: one-vote discrepancy in PAN summary, candidate-level detail preserved.",
+    "Tojo Una-Una: 19 higher-level discrepancies, source TPS records preserved."
+  ],
+  "regions": [
+    {
+      "region_code": "7203",
+      "region_name": "Kabupaten Donggala",
+      "filename": "Donggala - Fix .pdf",
+      "sha": "87e381c54ee3ac530fc7fa63d7970f64b02092cf6a1ea29889cafd77928bf6ca",
+      "missing_tps": [],
+      "tps": 915,
+      "numeric_rows": 114375,
+      "numeric_votes": 144308,
+      "missing_values": 0,
+      "md5_votes": "88f7b67de9f6008c4595c55030aaedee",
+      "published": true
+    },
+    {
+      "region_code": "7210",
+      "region_name": "Kabupaten Sigi",
+      "filename": "SIGI - FIX.pdf",
+      "sha": "ed5174f326532a653c78b5c87ce6b0c1e6a7a90d29fa3e942798a87eed353ee7",
+      "missing_tps": [],
+      "tps": 826,
+      "numeric_rows": 103250,
+      "numeric_votes": 130445,
+      "missing_values": 0,
+      "md5_votes": "50acf7249f07093abd4f6c5345f350a4",
+      "published": true
+    },
+    {
+      "region_code": "7208",
+      "region_name": "Kabupaten Parigi Moutong",
+      "filename": "Parigi Moutong - Fix.pdf",
+      "sha": "9238e258f2e6746603fd9b0809151fed8914030fb5f9f9339993570c90bc425a",
+      "missing_tps": [],
+      "tps": 1360,
+      "numeric_rows": 170000,
+      "numeric_votes": 215274,
+      "missing_values": 0,
+      "md5_votes": "12a4ed50d3fbd594c91e4a9fec48084c",
+      "published": true
+    },
+    {
+      "region_code": "7209",
+      "region_name": "Kabupaten Tojo Una-Una",
+      "filename": "Tojo Una Una - Fix.pdf",
+      "sha": "fa5fa8118dd07ad9744685420c7b29194251d9eedfc3997f55c60dba498b35dd",
+      "missing_tps": [],
+      "tps": 518,
+      "numeric_rows": 64750,
+      "numeric_votes": 88549,
+      "missing_values": 0,
+      "md5_votes": "236e636509ef997abf43f38623a91050",
+      "published": true
+    },
+    {
+      "region_code": "7202",
+      "region_name": "Kabupaten Poso",
+      "filename": "Poso - Fix.pdf",
+      "sha": "5b8f2b16a71c23e1f107b18bea763ffa60d1b78fcfc4d5c6dcbc8ad57638ecc4",
+      "missing_tps": [
+        {
+          "code": "7202092007001",
+          "page": 107,
+          "missing": 107
+        },
+        {
+          "code": "7202092007002",
+          "page": 108,
+          "missing": 90
+        },
+        {
+          "code": "7202092009001",
+          "page": 119,
+          "missing": 7
+        },
+        {
+          "code": "7202092009003",
+          "page": 121,
+          "missing": 27
+        },
+        {
+          "code": "7202092005004",
+          "page": 125,
+          "missing": 13
+        },
+        {
+          "code": "7202092006002",
+          "page": 131,
+          "missing": 51
+        }
+      ],
+      "tps": 803,
+      "numeric_rows": 100080,
+      "numeric_votes": 121765,
+      "missing_values": 295,
+      "md5_votes": "69b3eb69d36f35d5ccf990a5c4777776",
+      "published": false
+    }
+  ]
+}

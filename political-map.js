@@ -1,7 +1,7 @@
 'use strict';
 const M=MapAnalytics, metricControl=$('history-metric'), partyControl=$('history-party'), candidateControl=$('history-candidate'), historyTab=$('layer-history');
 const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0}), pct=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
-const neutral='#9ca8b8', tie='#475569', scale=['#dbeafe','#93c5fd','#3b82f6','#1e40af'];
+const neutral='#9ca8b8', zeroColor='#eef4fb', tie='#475569', scale=['#dbeafe','#93c5fd','#3b82f6','#1e40af'];
 const datasets=new Map(), aggregates=new Map();
 let catalog=[],loaded=false,failures=0,loading=false, snapshotTried=false, snapshotDate='', expectedRegions=0;
 const key=(region,district='',village='')=>[region,district,village].map(M.normalize).join('|');
@@ -56,6 +56,7 @@ function scaleConfig(values){
 }
 function numericColor(v,b){
   if(v===null)return neutral;
+  if(v===0)return zeroColor;
   const idx=b.bounds.findIndex(x=>v<=x);
   return b.colors[idx<0?3:idx];
 }
@@ -74,6 +75,7 @@ function paint(){
     p.style.fill=active?color:'';
     p.classList.toggle('history-path',active);
     p.classList.toggle('history-missing',active&&v===null);
+    p.classList.toggle('history-zero',active&&v===0);
     p.setAttribute('aria-label',p.dataset.name+(active?' · '+label(v):''));
     const title=p.querySelector('title');
     if(title)title.textContent=p.dataset.name+(active?' · '+label(v):'');
@@ -94,6 +96,7 @@ function paint(){
       start=percent()?end:end+1;
     }
   }
+  if(!category()&&visible.some(r=>r.value===0))items.push(legendItem('0 (data tersedia)',zeroColor));
   items.push(legendItem(mode()==='share'&&!partyControl.value&&!candidateControl.value?'Pilih partai atau caleg':'Data tidak tersedia',neutral));
   legend.replaceChildren(...items);
   $('map-status').textContent=loading?(datasets.size?'Data tersedia · menyelaraskan API ('+datasets.size+'/'+(expectedRegions||datasets.size)+')':'Memuat hasil historis…'):failures?(datasets.size?'Data terakhir tersedia'+(snapshotDate?' · '+snapshotDate:'')+' · pembaruan belum lengkap':'Data gagal dimuat · coba ulang'):metricLabel();

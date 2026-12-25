@@ -25,7 +25,8 @@
   const s=picker.value?summaries.get(picker.value):combined();
   const totals=$('history-totals');totals.replaceChildren();
   for(const [label,value] of [['Suara pribadi caleg',s?fmt(s.total):'—'],['TPS tercakup',s?fmt(s.tps):'—'],['Caleg',s?fmt(s.candidates.length):'—']]){const cell=node('div');cell.append(node('small',label),node('strong',value));totals.append(cell)}
-  ranks($('history-parties'),s?.parties||[],s?.total||0,false);ranks($('history-candidates'),s?.candidates||[],s?.total||0,true)
+  ranks($('history-parties'),s?.parties||[],s?.total||0,false);ranks($('history-candidates'),s?.candidates||[],s?.total||0,true);
+  document.dispatchEvent(new CustomEvent('atlas-history-rendered',{detail:{scope:picker.value,summaries:[...summaries.entries()].map(([code,data])=>({code,name:names.get(code)||code,...data}))}}))
  }
  function index(ds,groups,catalog){const s=M.summarize(M.decodeGeography(groups,catalog));if(!s)throw Error('Data kosong');const k=String(ds.region_code);summaries.set(k,s);names.set(k,ds.region_name)}
  picker.onchange=render;

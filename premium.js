@@ -2,7 +2,7 @@
 (()=> {
  const root=document.documentElement, body=document.body;
  const safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- function theme(mode){root.dataset.theme=mode;document.querySelectorAll('.theme-toggle').forEach(b=>{b.setAttribute('aria-pressed',String(mode==='dark'));b.title=mode==='dark'?'Tema terang':'Tema gelap'});document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='dark'?'#111a26':'#101827')}
+ function theme(mode){root.dataset.theme=mode;document.querySelectorAll('.theme-toggle').forEach(b=>{b.setAttribute('aria-pressed',String(mode==='dark'));b.title=mode==='dark'?'Tema terang':'Tema gelap'});document.querySelector('meta[name=theme-color]')?.setAttribute('content','#091E37')}
  theme(safeGet('atlas-theme')==='dark'?'dark':'light');
  document.querySelectorAll('.theme-toggle').forEach(b=>b.addEventListener('click',()=>{const mode=root.dataset.theme==='dark'?'light':'dark';theme(mode);safeSet('atlas-theme',mode)}));
  const collapse=document.getElementById('side-collapse');

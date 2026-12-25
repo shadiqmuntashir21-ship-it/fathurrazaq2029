@@ -1,42 +1,82 @@
 'use strict';
-// Functional motion: counters, reveal, subtle parallax. Never alters data values.
+// Functional motion: animated counters, progressive reveal, subtle hero parallax.
+// Never alters underlying election data values; final text is always exact.
 (()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const ease=t=>1-Math.pow(1-t,3);
+ const still=()=>reduce.matches||Boolean(navigator.webdriver);
+ const easeOutCubic=t=>1-Math.pow(1-t,3);
  const fmt=new Intl.NumberFormat('id-ID');
- // Animated counters on coverage numbers; final text is always the original string.
- function count(el){
-  const final=el.textContent.trim(),digits=final.replace(/\./g,'').replace(/,/g,'');
+
+ function animateCounter(el){
+  if(el._raf){cancelAnimationFrame(el._raf);el._raf=0;}
+  const final=el.textContent.trim();
+  if(!/\d/.test(final))return;
   el.removeAttribute('data-loading');
-  if(reduce.matches||!/^\d+$/.test(digits)||el._am===final)return;
-  el._am=final;const target=Number(digits),t0=performance.now(),dur=900;
-  (function step(now){
-   const p=Math.min(1,(now-t0)/dur);
-   el.textContent=p>=1?final:fmt.format(Math.round(target*ease(p)));
-   if(p<1)requestAnimationFrame(step);
-  })(t0);
+  const digits=final.replace(/\./g,'').replace(/,/g,'');
+  if(still()||!/^\d+$/.test(digits)||el._final===final){
+   el._final=final;
+   return;
+  }
+  const target=Number(digits);
+  if(!Number.isFinite(target)||target===0){el._final=final;return;}
+  el._final=final;
+  const start=performance.now(),dur=680;
+  function step(now){
+   const p=Math.min(1,(now-start)/dur);
+   el._writing=true;
+   try{
+    el.textContent=p>=1?final:fmt.format(Math.round(target*easeOutCubic(p)));
+   }finally{
+    el._writing=false;
+   }
+   if(p<1)el._raf=requestAnimationFrame(step);
+   else el._raf=0;
+  }
+  el._raf=requestAnimationFrame(step);
  }
- const nums=[...document.querySelectorAll('.coverage-strip strong')];
- nums.forEach(el=>{
+
+ const counters=[...document.querySelectorAll('.coverage-strip strong,.history-totals strong')];
+ for(const el of counters){
   if(!/\d/.test(el.textContent))el.setAttribute('data-loading','');
-  new MutationObserver(()=>{
-   if(el._busy)return;
+  const obs=new MutationObserver(()=>{
+   if(el._writing)return;
    const txt=el.textContent.trim();
    if(!/\d/.test(txt))return;
-   el._busy=true;queueMicrotask(()=>{count(el);setTimeout(()=>el._busy=false,1000)});
-  }).observe(el,{childList:true,characterData:true,subtree:true});
- });
- // Scroll reveal
- const targets=document.querySelectorAll('.coverage-strip,.atlas-section-heading,.workspace');
- if('IntersectionObserver' in window&&!reduce.matches){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('am-in');io.unobserve(e.target)}}),{threshold:.08});
-  targets.forEach(t=>{t.classList.add('am-reveal');io.observe(t)});
+   if(el._raf){cancelAnimationFrame(el._raf);el._raf=0;}
+   animateCounter(el);
+  });
+  obs.observe(el,{childList:true,characterData:true,subtree:true});
+  if(/\d/.test(el.textContent))animateCounter(el);
  }
- // Subtle hero parallax (rAF throttled)
+
+ // Progressive reveal for supporting blocks (never hide the interactive map workspace).
+ const targets=[...document.querySelectorAll('.coverage-strip,.dist-strip,.hist-metrics,.overview-hero,.region-compare')];
+ if(targets.length){
+  if('IntersectionObserver' in window&&!still()){
+   const io=new IntersectionObserver(entries=>{
+    for(const e of entries){
+     if(e.isIntersecting){e.target.classList.add('am-in');io.unobserve(e.target);}
+    }
+   },{threshold:0.06,rootMargin:'0px 0px -24px 0px'});
+   for(const t of targets){
+    const r=t.getBoundingClientRect();
+    if(r.top<innerHeight&&r.bottom>0)t.classList.add('am-in');
+    else{t.classList.add('am-reveal');io.observe(t);}
+   }
+  }else{
+   for(const t of targets)t.classList.add('am-in');
+  }
+ }
+
+ // Subtle hero portrait parallax (rAF throttled, disabled under reduced motion).
  const hero=document.querySelector('.atlas-hero');
- if(hero&&!reduce.matches){
+ if(hero&&!still()){
   let tick=false;
-  addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{
-   const y=Math.min(scrollY,innerHeight);hero.style.setProperty('--hero-shift',(y*.06).toFixed(1)+'px');tick=false});},{passive:true});
+  const update=()=>{
+   const y=Math.min(Math.max(0,scrollY),innerHeight);
+   hero.style.setProperty('--hero-shift',(y*0.055).toFixed(1)+'px');
+   tick=false;
+  };
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(update);}},{passive:true});
  }
 })();

@@ -25,6 +25,8 @@
  let nativePresentation=false;
  function presentation(on,requestNative=false){
   document.body.classList.toggle('presentation',on);
+  // Refit the current geography when switching presentation layouts.
+  resetView();
   present.setAttribute('aria-pressed',String(on));
   present.querySelector('span').textContent=on?'Keluar presentasi':'Presentasi';
   present.title=on?'Keluar presentasi (Esc)':'Mode presentasi';

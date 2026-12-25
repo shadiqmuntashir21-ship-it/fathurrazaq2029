@@ -28,3 +28,19 @@ Peta historis dapat difilter per partai dan per caleg. Panel wilayah menghitung 
 - Perbandingan wilayah hanya tersedia jika kedua wilayah memiliki data pada tingkat administratif yang sama.
 - Tidak ada proyeksi, informasi individu pemilih, atau koordinat TPS buatan. Cakupan ditampilkan sesuai dataset yang berhasil dimuat.
 - Tes perhitungan: `node --test tests/map-analytics.test.js`. Tes browser opsional: `node --test tests/map-browser.test.js` dengan Playwright dan Chromium terpasang (atur `CHROMIUM_PATH` jika diperlukan). Data fixture tes bukan hasil pemilu dan tidak digunakan dalam aplikasi.
+
+## Dashboard analisis wilayah
+
+Halaman `/ringkasan.html` membuka Kota Palu secara default. Menu samping menghubungkan atlas yang sudah ada, ringkasan, peta TPS, demografi, perolehan suara, tabel TPS dan daftar calon. Profil wilayah dan kandidat dibuka di `/fokus.html` tanpa sidebar. Halaman validasi lama tetap tersedia di `/validasi.html`.
+
+Filter wilayah menggunakan cakupan yang dipublikasikan di Supabase. Peta memakai geometri lokal yang sudah ada. Zona membandingkan pangsa suara pribadi pilihan terhadap pangsa pada lingkup peta, dengan batas relatif 80% dan 120%. Tanpa pilihan, acuan adalah pangsa caleg teratas pada lingkup peta dan tiap wilayah memakai pangsa caleg teratasnya. Abu-abu menandai data atau acuan yang belum tersedia. Seri dan TPS tanpa suara tidak dihitung sebagai kemenangan tunggal. Akumulasi partai berasal dari suara pribadi caleg.
+
+### Data tambahan
+
+Tabel `dpr2024_tps_context` disediakan untuk koordinat dan agregat demografi TPS dari sumber terverifikasi. Isi melalui peran administrasi yang berwenang dengan `source_reference`. Kolom kosong tetap ditampilkan sebagai belum tersedia. Ringkasan demografi hanya menampilkan total suatu kolom ketika semua TPS dalam lingkup memiliki nilai kolom itu. Partisipasi memakai pengguna hak pilih dibagi jumlah pemilih dengan definisi yang sama dari sumber. Titik TPS muncul setelah koordinat tersedia.
+
+Kemenangan TPS disimpan dalam cache turunan `dpr2024_station_winners`. Perubahan pada suara, TPS, atau kandidat mengosongkan cache. Setelah impor atau koreksi, administrator perlu membangun ulang agregat geografi sesuai proses impor yang sudah ada, kemudian menjalankan `select public.dpr2024_refresh_station_winners();`. Cache kosong ditandai belum tersedia. Fungsi dashboard hanya mengembalikan data dari dataset yang dipublikasikan. Tidak ada data pemilih individu.
+
+### Pengujian
+
+Jalankan `node --test tests/map-analytics.test.js tests/atlas-geometry.test.js tests/history-snapshot.test.js` untuk pengujian agregasi dan geometri. Pengujian browser memakai Playwright dan Chromium, termasuk `tests/workspace-dashboard.test.js`. Konfigurasi Vercel memakai `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` pada lingkungan yang digunakan.

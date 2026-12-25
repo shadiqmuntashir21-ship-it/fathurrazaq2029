@@ -144,3 +144,94 @@ body{background:var(--studio-paper);color:var(--ink);overflow-x:clip}
  .atlas-page .atlas-explorer .workspace{grid-template-columns:minmax(0,1fr)}
  .atlas-page .atlas-explorer .map-frame{height:clamp(260px,58dvh,420px)}
 }
+
+
+/* Atlas page: explicit layout ownership. The historic layout rules target
+   direct children of main, which changed when the hero and explorer were added. */
+body.atlas-page:not(.presentation) .shell>main#overview{
+ display:block!important;position:static!important;inset:auto!important;
+ height:auto!important;width:100%!important;max-width:none!important;
+ margin:0!important;padding:0!important;min-height:0;overflow:visible!important
+}
+body.atlas-page:not(.presentation) #overview>.atlas-hero,
+body.atlas-page:not(.presentation) #overview>.atlas-explorer{width:100%;min-width:0;max-width:none;margin:0}
+.site-header{margin:0!important}
+.site-header-inner{width:100%;max-width:1800px;justify-content:space-between}
+.studio-header-actions{margin-left:0}
+.atlas-hero{
+ height:clamp(450px,58svh,660px);min-height:0;
+ background:radial-gradient(ellipse at 50% 36%,#386da1 0%,#1d466f 46%,#0c2646 80%,#091d34 100%);
+}
+.hero-photo{z-index:-1;align-items:flex-end;justify-content:center}
+.hero-photo img{height:99%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;filter:none;mask-image:linear-gradient(#000 0%,#000 70%,transparent 99%);-webkit-mask-image:linear-gradient(#000 0%,#000 70%,transparent 99%)}
+.hero-shade{background:linear-gradient(0deg,#0a203aff 0%,#0a203ae0 10%,#102c4b87 25%,transparent 58%)}
+.hero-content{padding:0 24px clamp(23px,3.5vh,40px)}
+.hero-content h1{font-size:clamp(33px,4.4vw,68px);letter-spacing:-.045em;line-height:1.08}
+.hero-eyebrow{letter-spacing:.16em;font-size:10px;color:#d4e8ff}
+.hero-description{margin:9px 0 16px;font-size:clamp(13px,1.25vw,17px)}
+.hero-action{min-height:43px;padding:0 20px}
+body.atlas-page:not(.presentation) .atlas-explorer{padding:clamp(20px,3vw,42px) clamp(14px,3.8vw,64px) 24px}
+.atlas-explorer .atlas-top{display:flex;justify-content:space-between;align-items:center}
+.atlas-section-heading h2{font-size:clamp(26px,3vw,44px)}
+body.atlas-page:not(.presentation) .atlas-explorer .workspace{grid-template-columns:minmax(0,1fr) clamp(260px,24vw,360px);padding:12px;gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--studio-line);border-radius:18px}
+body.atlas-page:not(.presentation) .atlas-explorer .map-card{display:flex;flex-direction:column;min-height:0;height:clamp(560px,76dvh,920px);width:100%}
+body.atlas-page:not(.presentation) .atlas-explorer .map-frame{flex:1 1 0!important;height:auto!important;min-height:300px;position:relative;background-color:#e4edf4}
+body.atlas-page:not(.presentation) .atlas-explorer .map-frame[data-mode=history]{background-color:#dce9f3;background-image:linear-gradient(#7995ae1c 1px,transparent 1px),linear-gradient(90deg,#7995ae1c 1px,transparent 1px)}
+body.atlas-page:not(.presentation) .atlas-explorer .panel{position:relative;top:auto;height:clamp(560px,76dvh,920px);max-height:none;min-height:0}
+body.atlas-page:not(.presentation) .atlas-explorer .workspace.expanded{grid-template-columns:minmax(0,1fr)}
+/* The presentation wrapper is itself a full-height layout, not a shrinking flex child. */
+html:has(body.presentation),body.atlas-page.presentation{overflow:hidden!important}
+body.atlas-page.presentation .shell>main#overview{
+ position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100dvh!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important
+}
+body.atlas-page.presentation #overview>.atlas-explorer{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ width:100%!important;height:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:8px!important;gap:6px!important;overflow:hidden!important
+}
+body.atlas-page.presentation .atlas-explorer>.atlas-top{display:flex!important;flex:0 0 auto!important;justify-content:space-between!important;width:100%!important;min-height:40px!important;margin:0!important;padding:0!important}
+body.atlas-page.presentation .atlas-top>span{display:block!important;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.atlas-page.presentation .atlas-top .top-actions{width:auto!important;margin-left:auto}
+body.atlas-page.presentation .atlas-explorer>.workspace{
+ display:grid!important;flex:1 1 0!important;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+ grid-template-columns:minmax(0,1fr) clamp(230px,22vw,370px)!important;grid-template-rows:minmax(0,1fr)!important;
+ padding:8px!important;gap:9px!important;align-items:stretch!important;border-radius:16px;background:var(--surface)!important;border:1px solid var(--studio-line);box-shadow:none;overflow:hidden
+}
+body.atlas-page.presentation .atlas-explorer .map-card{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;padding:0!important;overflow:hidden!important}
+body.atlas-page.presentation .atlas-explorer .map-frame{
+ flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;width:100%!important;position:relative!important;margin:0!important;aspect-ratio:auto!important;
+ background-color:#dce9f3!important;background-image:linear-gradient(#7995ae1c 1px,transparent 1px),linear-gradient(90deg,#7995ae1c 1px,transparent 1px)!important;border-radius:13px
+}
+body.atlas-page.presentation .atlas-explorer .map-frame #geo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+body.atlas-page.presentation .atlas-explorer .panel{position:relative!important;inset:auto!important;height:100%!important;max-height:none!important;min-height:0!important;box-shadow:none!important;border-radius:14px}
+body.atlas-page.presentation .atlas-explorer .panel .detail h3{font-size:clamp(16px,1.5vw,22px)!important}
+body.atlas-page.presentation .atlas-explorer .filter-button{display:inline-flex!important}
+body.atlas-page.presentation .atlas-explorer .map-foot{padding:5px 3px!important}
+body.atlas-page.presentation .atlas-explorer .map-card .card-head{padding:5px 4px 8px!important}
+body.atlas-page.presentation .atlas-explorer .map-card .map-bar{padding:0 2px 6px!important}
+body.atlas-page.presentation .atlas-explorer .analysis-controls{margin:0 0 6px!important}
+body.atlas-page.presentation .atlas-explorer .workspace.expanded{grid-template-columns:minmax(0,1fr) clamp(230px,22vw,370px)!important}
+body.atlas-page.presentation .atlas-explorer .workspace.expanded .panel{display:flex!important}
+[data-theme=dark] body.atlas-page .atlas-explorer .map-frame[data-mode=history]{background-color:#152f4a!important}
+@media(max-width:850px){
+ body.atlas-page:not(.presentation) .atlas-explorer .workspace{grid-template-columns:1fr}
+ body.atlas-page:not(.presentation) .atlas-explorer .map-card{height:clamp(460px,70dvh,650px)}
+ body.atlas-page:not(.presentation) .atlas-explorer .panel{height:auto;max-height:65dvh;min-height:0}
+ body.atlas-page.presentation .atlas-explorer>.workspace{grid-template-columns:minmax(0,1fr) clamp(145px,30vw,230px)!important}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .atlas-hero{height:clamp(420px,62svh,530px)}
+ .hero-photo img{height:95%;max-width:120%}
+ .hero-content h1{font-size:clamp(32px,8.4vw,45px)}
+ .hero-content{padding:0 14px 24px}
+ body.atlas-page.presentation .atlas-explorer>.workspace{grid-template-columns:1fr!important;grid-template-rows:minmax(200px,1fr) minmax(110px,27dvh)!important}
+ body.atlas-page.presentation .atlas-explorer .panel-tabs{flex-direction:row}
+ body.atlas-page.presentation .atlas-explorer .map-card .card-head h2{font-size:16px}
+ body.atlas-page.presentation .atlas-explorer .map-tabs .map-tab{font-size:10px;padding:5px}
+ body.atlas-page.presentation .atlas-explorer .map-legend{max-height:34px}
+ body.atlas-page.presentation .atlas-explorer>.atlas-top>span{font-size:11px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.atlas-page.presentation .atlas-explorer>.workspace{grid-template-columns:minmax(0,1fr) clamp(150px,25vw,220px)!important}
+ body.atlas-page.presentation .atlas-explorer .map-card .card-head{padding:2px 4px!important}
+ body.atlas-page.presentation .atlas-explorer .map-bar{padding:2px!important}
+}

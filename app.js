@@ -14,7 +14,7 @@ function resetDetail(){delete detail.dataset.selected;detail.replaceChildren(el(
 let mapBounds={x:0,y:0,w:800,h:540};
 let viewportFrame=0;
 function viewport(animate=false){
- const b=document.body.classList.contains('presentation')?mapBounds:{x:0,y:0,w:800,h:540};
+ const b=mapBounds;
  const w=b.w/zoom,h=b.h/zoom,dx=(b.w-w)/2,dy=(b.h-h)/2;
  pan=[Math.max(-dx,Math.min(dx,pan[0])),Math.max(-dy,Math.min(dy,pan[1]))];
  const target=[b.x+dx+pan[0],b.y+dy+pan[1],w,h];

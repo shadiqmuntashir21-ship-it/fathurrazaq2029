@@ -280,10 +280,14 @@
     }
     const actions=el('div','','ws-table-actions'),field=el('label','Cari TPS','ws-field'),search=el('input');
     search.type='search';search.placeholder='Kode, kelurahan, kecamatan…';field.append(search);actions.append(field);
-    const exportBtn=el('button','Ekspor CSV');exportBtn.type='button';actions.append(exportBtn);box.append(actions);
+    const exportBtn=el('button','Ekspor CSV');exportBtn.type='button';actions.append(exportBtn);
+    const exportVotes=el('button','Ekspor rincian kandidat');exportVotes.type='button';actions.append(exportVotes);box.append(actions);
+    let exporting=false,cancelExport=false;
+    const exportStatus=el('p','','ws-status');exportStatus.setAttribute('role','status');box.append(exportStatus);
     const wrap=el('div','','ws-table-wrap'),pager=el('div','','ws-table-actions');box.append(wrap,pager);
     let index=0,shown=[],sort='district',desc=false;
     const c=current(),byId=new Map(catalog.map(x=>[String(x.candidate_id),x])),byParty=new Map(catalog.map(x=>[String(x.party_number),x.party]));
+    const byRegionName=code=>datasets.find(d=>d.region_code===code)?.region_name||code;
     const nameOf=s=>scope.wins_available===false?'Belum tersedia':byId.get(String(s.candidate_winner))?.name||'Seri / tanpa suara';
     const partyOf=s=>scope.wins_available===false?'Belum tersedia':byParty.get(String(s.party_winner))||'Seri / tanpa suara';
     const columns=[['region_code','Kabupaten/kota',s=>datasets.find(d=>d.region_code===s.region_code)?.region_name||s.region_code],
@@ -314,6 +318,39 @@
     }
     search.oninput=()=>{index=0;draw()};
     exportBtn.onclick=()=>downloadCsv('data-tps.csv',columns.map(x=>x[1]),shown.map(s=>columns.map(x=>x[2](s))));
+    exportVotes.onclick=async()=>{
+      if(exporting){cancelExport=true;return}
+      const selected=[...shown];if(!selected.length)return;
+      exporting=true;cancelExport=false;exportVotes.textContent='Batalkan ekspor';
+      const chunks=[],byId=new Map(catalog.map(x=>[String(x.candidate_id),x]));
+      const esc=v=>{let t=String(v??'');if(/^[=+@\-\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
+      const header=['Kabupaten/kota','Kecamatan','Desa/kelurahan','TPS','Kandidat','Partai','Suara pribadi'];
+      try{
+        for(let i=0;i<selected.length;i+=50){
+          if(cancelExport)throw Error('Ekspor dibatalkan.');
+          const batch=selected.slice(i,i+50),lookup=new Map(batch.map(x=>[x.tps_code,x]));
+          let offset=0;
+          while(true){
+            if(cancelExport)throw Error('Ekspor dibatalkan.');
+            const rows=await get('votes_batch',{codes:batch.map(x=>x.tps_code).join(','),offset:String(offset)});
+            const lines=[];
+            for(const row of rows){
+              const st=lookup.get(row.tps_code),candidate=byId.get(String(row.candidate_id));
+              if(!st||!candidate)throw Error('Rincian TPS tidak konsisten.');
+              lines.push([byRegionName(st.region_code),st.district,st.village,st.tps_number,candidate.name,candidate.party,row.votes].map(esc).join(','));
+            }
+            if(lines.length)chunks.push(lines.join('\r\n')+'\r\n');
+            if(rows.length<1000)break;offset+=rows.length;
+          }
+          exportStatus.textContent='Menyiapkan rincian '+fmt(Math.min(i+50,selected.length))+' / '+fmt(selected.length)+' TPS…';
+        }
+        const url=URL.createObjectURL(new Blob(['\ufeff'+header.map(esc).join(',')+'\r\n',...chunks],{type:'text/csv;charset=utf-8'}));
+        const a=el('a');a.href=url;a.download='rincian-kandidat-tps.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        exportStatus.textContent='Ekspor selesai.';
+      }catch(e){exportStatus.textContent=e.message}
+      finally{exporting=false;exportVotes.textContent='Ekspor rincian kandidat'}
+    };
+
     if(c.candidate||c.party)box.append(note('Filter kandidat dan partai pada tabel memilih pemenang tunggal TPS.'));
     draw();return box;
   }

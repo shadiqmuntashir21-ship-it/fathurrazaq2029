@@ -19,7 +19,7 @@ test('summary, map drilldown, candidate focus, mobile and data table', {timeout:
    if(u.pathname==='/api/dashboard')return route.fulfill({json:scope});
    if(u.pathname==='/api/dpr2024'){
     const mode=u.searchParams.get('mode');
-    return route.fulfill({json:mode==='datasets'?[{region_code:'7271',region_name:'Kota Palu'}]:mode==='catalog'?catalog:mode==='results'?catalog.map(c=>({votes:10,dpr2024_candidates:c})):groups});
+    return route.fulfill({json:mode==='datasets'?[{region_code:'7271',region_name:'Kota Palu'}]:mode==='catalog'?catalog:mode==='votes_batch'?u.searchParams.get('codes').split(',').flatMap(tps_code=>catalog.map(c=>({tps_code,candidate_id:c.candidate_id,votes:10}))):mode==='results'?catalog.map(c=>({votes:10,dpr2024_candidates:c})):groups});
    }
    try{return route.fulfill({body:await fs.readFile(path.join(root,u.pathname.slice(1))),contentType:{'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json'}[path.extname(u.pathname)]||'text/plain'})}
    catch{return route.fulfill({status:404,body:'Not found'})}
@@ -42,6 +42,9 @@ test('summary, map drilldown, candidate focus, mobile and data table', {timeout:
   await page.goto('http://workspace.test/data-tps.html');
   await page.getByRole('button',{name:'Suara caleg'}).first().click();
   await page.getByText(/Perolehan setiap kandidat/).first().waitFor();
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Ekspor rincian kandidat'}).click();
+  assert.equal((await download).suggestedFilename(),'rincian-kandidat-tps.csv');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

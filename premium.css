@@ -101,3 +101,7 @@ button,input,select{font-family:inherit}
  .atlas-page.presentation .map-card #map-subtitle{display:none}
  .atlas-page.presentation .map-legend{max-height:30px;overflow:auto}
 }
+
+/* Fill the viewport width even when the standard atlas uses centered grid alignment. */
+.atlas-page.presentation .shell>main{align-items:stretch!important;width:100%!important;box-sizing:border-box}
+.atlas-page.presentation .workspace,.atlas-page.presentation .atlas-top{width:100%;min-width:0;box-sizing:border-box}

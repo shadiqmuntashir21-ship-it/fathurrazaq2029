@@ -1,8 +1,8 @@
 'use strict';
 (()=>{
- const panel=document.getElementById('regions'),handle=$('sheet-toggle'),caption=$('sheet-caption'),listTab=$('panel-list'),detailTab=$('panel-detail'),sheetClose=$('sheet-close'),filters=$('history-filters'),filterButton=$('filter-toggle'),present=$('presentation-toggle');
+ const panel=document.getElementById('regions'),handle=$('sheet-toggle'),caption=$('sheet-caption'),listTab=$('panel-list'),detailTab=$('panel-detail'),sheetClose=$('sheet-close'),filters=$('history-filters'),filterButton=$('filter-toggle'),present=$('presentation-toggle'),regionOpen=$('mobile-regions-open');
  const mobile=()=>matchMedia('(max-width:760px), (max-height:530px) and (max-width:1000px)').matches;
- function setSheet(open){panel.dataset.sheet=open?'open':'peek';handle.setAttribute('aria-expanded',String(open));}
+ function setSheet(open){panel.dataset.sheet=open?'open':'peek';handle.setAttribute('aria-expanded',String(open));regionOpen?.setAttribute('aria-expanded',String(open));}
  function showPanel(kind,{open=true}={}){
   panel.dataset.panel=kind;listTab.setAttribute('aria-pressed',String(kind==='list'));detailTab.setAttribute('aria-pressed',String(kind==='detail'));
   if(open&&mobile())setSheet(true);
@@ -11,12 +11,14 @@
  }
  handle.addEventListener('click',()=>setSheet(panel.dataset.sheet!=='open'));
  sheetClose.addEventListener('click',()=>setSheet(false));
+ regionOpen?.addEventListener('click',()=>{if(panel.dataset.sheet==='open')setSheet(false);else showPanel('list')});
  listTab.addEventListener('click',()=>showPanel('list'));
  detailTab.addEventListener('click',()=>showPanel('detail'));
  let down=null,swiped=false;
  handle.addEventListener('pointerdown',e=>{down=e.clientY;swiped=false});
  handle.addEventListener('pointerup',e=>{if(down!==null&&Math.abs(e.clientY-down)>28){setSheet(e.clientY<down);swiped=true}down=null});
  handle.addEventListener('pointercancel',()=>down=null);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobile()&&panel.dataset.sheet==='open'){setSheet(false);e.preventDefault()}});
  handle.addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},{capture:true});
  document.addEventListener('territory-selection',()=>showPanel('detail'));
  document.addEventListener('territory-map-ready',()=>{showPanel('list',{open:false});if(mobile())setSheet(false)});
@@ -30,7 +32,7 @@
   present.setAttribute('aria-pressed',String(on));
   present.querySelector('span').textContent=on?'Keluar presentasi':'Presentasi';
   present.title=on?'Keluar presentasi (Esc)':'Mode presentasi';
-  if(on&&mobile())setSheet(true);
+  if(on&&mobile())setSheet(false);
   if(on&&requestNative&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
    document.documentElement.requestFullscreen().then(()=>{nativePresentation=true}).catch(()=>{});
   }
@@ -91,3 +93,4 @@
   }catch(e){if(v===searchVersion)results.textContent=e.message||'Pencarian gagal dimuat.'}
  });
 })();
+

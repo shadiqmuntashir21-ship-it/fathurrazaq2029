@@ -41,7 +41,7 @@
   if(!document.fullscreenElement&&nativePresentation){nativePresentation=false;presentation(false);}
  });
  present.addEventListener('click',()=>presentation(!document.body.classList.contains('presentation'),true));
- document.querySelectorAll('a[href="/?present=1"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();presentation(true)}));
+ document.querySelectorAll('a[href="/?present=1"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();presentation(true,true)}));
  if(new URLSearchParams(location.search).get('present')==='1')presentation(true);
  // Global search uses locally indexed administrative names; no API needed.
  const dialog=$('global-search'),query=$('global-query'),results=$('global-results');let searchIndex=null,searchTask=null,searchVersion=0;

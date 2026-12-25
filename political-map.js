@@ -41,19 +41,23 @@ function label(v){
   return percent()?pct(v):fmt(v)+(mode()==='tps_count'?' TPS':' suara');
 }
 function candidateColor(id){
-  const i=catalog.findIndex(c=>String(c.candidate_id)===id);
-  return 'hsl('+((Math.max(i,0)*137.508)%360).toFixed(1)+', 62%, 43%)';
+  const c=catalog.find(c=>String(c.candidate_id)===String(id));
+  return c?M.candidateShade(c.party_number,c.candidate_number):neutral;
 }
 function categoricalColor(v){return v===null?neutral:v.tied?tie:mode()==='party_leader'?M.partyColor(v.entry.id):candidateColor(v.entry.id);}
 function scaleConfig(values){
   const hi=percent()?100:Math.max(0,...values.filter(v=>typeof v==='number'));
   const bounds=Array.from({length:4},(_,i)=>percent()?hi*(i+1)/4:Math.ceil(hi*(i+1)/4));
-  return {hi,bounds};
+  const candidate=catalog.find(c=>String(c.candidate_id)===candidateControl.value);
+  const party=candidate?.party_number||Number(partyControl.value);
+  const colors=party&&['candidate_votes_total','share'].includes(mode())
+    ? [0.76,0.55,0.3,0].map(t=>M.tint(M.partyColor(party),t)) : scale;
+  return {hi,bounds,colors};
 }
 function numericColor(v,b){
   if(v===null)return neutral;
   const idx=b.bounds.findIndex(x=>v<=x);
-  return scale[idx<0?3:idx];
+  return b.colors[idx<0?3:idx];
 }
 function paint(){
   const active=mapMode==='history';
@@ -86,7 +90,7 @@ function paint(){
       const end=bins.bounds[i];
       if(end<start||i>0&&end===bins.bounds[i-1])continue;
       const f=percent()?pct:fmt;
-      items.push(legendItem(start===end?f(end):(percent()&&i>0?'>':'')+f(start)+' – '+f(end),scale[i]));
+      items.push(legendItem(start===end?f(end):(percent()&&i>0?'>':'')+f(start)+' – '+f(end),bins.colors[i]));
       start=percent()?end:end+1;
     }
   }
@@ -172,6 +176,7 @@ function detailPanel(){
     if(activeRegion)params.set('district',activeDistrict||selected);
     if(activeDistrict)params.set('village',selected);
     const link=el('a','Telusuri data per TPS →','h-detail-link');link.href='/tps.html?'+params;box.append(link);
+    if(ds.imported_at)box.append(el('p','Sinkronisasi data · '+new Date(ds.imported_at).toLocaleDateString('id-ID',{timeZone:'Asia/Makassar'}),'h-scope-note'));
     box.append(el('p','Sumber: '+ds.source_filename+(ds.source_note?' · '+ds.source_note:''),'h-scope-note'));
   }
   box.append(el('p','Akumulasi partai hanya suara pribadi caleg, bukan total resmi suara partai. Persentase bukan tingkat partisipasi pemilih.','h-scope-note'));

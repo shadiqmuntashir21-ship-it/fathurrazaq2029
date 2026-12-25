@@ -22,11 +22,23 @@
  document.addEventListener('territory-map-ready',()=>{showPanel('list',{open:false});if(mobile())setSheet(false)});
  // The profile and list are two views of the same atlas panel.
  filterButton.addEventListener('click',()=>{const on=filters.classList.toggle('filters-open');filterButton.setAttribute('aria-expanded',String(on));});
- function presentation(on){
-  document.body.classList.toggle('presentation',on);present.setAttribute('aria-pressed',String(on));present.querySelector('span').textContent=on?'Keluar presentasi':'Presentasi';present.title=on?'Keluar presentasi (Esc)':'Mode presentasi';if(on&&mobile())setSheet(false);
+ let nativePresentation=false;
+ function presentation(on,requestNative=false){
+  document.body.classList.toggle('presentation',on);
+  present.setAttribute('aria-pressed',String(on));
+  present.querySelector('span').textContent=on?'Keluar presentasi':'Presentasi';
+  present.title=on?'Keluar presentasi (Esc)':'Mode presentasi';
+  if(on&&mobile())setSheet(true);
+  if(on&&requestNative&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
+   document.documentElement.requestFullscreen().then(()=>{nativePresentation=true}).catch(()=>{});
+  }
+  if(!on&&document.fullscreenElement&&nativePresentation){nativePresentation=false;document.exitFullscreen().catch(()=>{});}
   if(!on&&new URLSearchParams(location.search).has('present')){const u=new URL(location.href);u.searchParams.delete('present');history.replaceState(null,'',u)}
  }
- present.addEventListener('click',()=>presentation(!document.body.classList.contains('presentation')));
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&nativePresentation){nativePresentation=false;presentation(false);}
+ });
+ present.addEventListener('click',()=>presentation(!document.body.classList.contains('presentation'),true));
  document.querySelectorAll('a[href="/?present=1"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();presentation(true)}));
  if(new URLSearchParams(location.search).get('present')==='1')presentation(true);
  // Global search uses locally indexed administrative names; no API needed.

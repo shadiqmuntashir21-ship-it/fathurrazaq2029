@@ -2,8 +2,20 @@
 /* Historical candidate-personal votes; never infer missing values or party totals. */
 const MapAnalytics = (() => {
   const normalize = v => String(v || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/^(kabupaten|kab\.?|kota)\s+/,'').replace(/[^a-z0-9]/g,'');
-  const colors = ['#2563eb','#d97706','#dc2626','#059669','#7c3aed','#0891b2','#be185d','#4d7c0f','#9333ea','#0369a1','#b45309','#0f766e','#475569','#a21caf','#c2410c','#1d4ed8','#64748b','#15803d'];
-  const partyColor = id => colors[(Math.max(1,Number(id)||1)-1)%colors.length];
+  // Map colors approximate party identities. IDs follow KPU party numbers.
+  const colors = Object.freeze({
+    1:'#16834b', 2:'#a51e2c', 3:'#dc2626', 4:'#e6b800',
+    5:'#173d78', 6:'#e97816', 7:'#168fbd', 8:'#f36b16',
+    9:'#b91c1c', 10:'#b42332', 11:'#c59319', 12:'#23a5dc',
+    13:'#17764b', 14:'#2166c2', 15:'#db2852', 16:'#285aa5',
+    17:'#178046', 24:'#98722b'
+  });
+  const partyColor = id => colors[Number(id)] || '#64748b';
+  function tint(hex, amount) {
+    const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+    return '#'+rgb.map(v=>Math.round(v+(255-v)*amount).toString(16).padStart(2,'0')).join('');
+  }
+  const candidateShade = (party,number) => tint(partyColor(party),Math.min(0.3,Math.max(0,Number(number)-1)*0.045));
   const votes = r => Number(r.personal_votes)||0;
   function summarize(records) {
     if (!records?.length) return null;
@@ -55,6 +67,6 @@ const MapAnalytics = (() => {
     }
     return rows;
   }
-  return {normalize,partyColor,summarize,leader,filtered,metric,decodeGeography};
+  return {normalize,partyColor,tint,candidateShade,summarize,leader,filtered,metric,decodeGeography};
 })();
 if(typeof module!=='undefined') module.exports=MapAnalytics;

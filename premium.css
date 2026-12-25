@@ -72,3 +72,32 @@ button,input,select{font-family:inherit}
  .map-frame #geo .map-label{font-size:21px;stroke-width:4px}
  .shell:has(.analysis-controls) .map-frame[data-mode=history] #geo .map-label{stroke-width:4px;font-size:21px}
 }
+
+/* Presentation keeps the map and the selected area's vote detail in view. */
+.atlas-page.presentation{overflow:hidden}
+.atlas-page.presentation .shell>main{display:flex!important;flex-direction:column;height:100dvh;min-height:0;max-width:none;padding:10px!important;gap:8px}
+.atlas-page.presentation .atlas-top{display:flex;flex:0 0 auto;margin:0;align-items:center;justify-content:space-between}
+.atlas-page.presentation .clean-header,.atlas-page.presentation .coverage-strip,.atlas-page.presentation .bottom{display:none!important}
+.atlas-page.presentation .workspace{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,340px)!important;grid-template-rows:minmax(0,1fr);gap:10px;flex:1 1 0;min-height:0;align-items:stretch}
+.atlas-page.presentation .map-card{display:flex;flex-direction:column;height:auto!important;min-height:0!important;overflow:hidden}
+.atlas-page.presentation .map-frame{flex:1 1 0;min-height:0!important;height:auto!important;aspect-ratio:unset;margin:0 8px}
+.atlas-page.presentation .panel{display:flex!important;position:relative!important;inset:auto!important;min-height:0!important;max-height:none!important;min-width:0;border-radius:14px;overflow:hidden;box-shadow:none}
+.atlas-page.presentation .sheet-content{display:flex!important;flex:1 1 0;min-height:0;max-height:none;overflow:auto}
+.atlas-page.presentation .sheet-handle,.atlas-page.presentation #sheet-close{display:none!important}
+.atlas-page.presentation .utility-actions{display:flex!important}
+.atlas-page.presentation .map-bar{flex-shrink:0}
+.atlas-page.presentation .map-card .card-head{min-height:0;flex-shrink:0}
+.atlas-page.presentation .map-foot{flex-shrink:0}
+@media(max-width:700px) and (orientation:portrait){
+ .atlas-page.presentation .workspace{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.2fr) minmax(0,.8fr)}
+ .atlas-page.presentation .atlas-top .top-actions{width:auto}
+ .atlas-page.presentation .map-card .card-head{padding:5px 10px}
+ .atlas-page.presentation .map-card #map-subtitle{display:none}
+ .atlas-page.presentation .map-legend{max-height:36px;overflow:auto}
+}
+@media(max-height:530px){
+ .atlas-page.presentation .atlas-top{padding:0}
+ .atlas-page.presentation .map-card .card-head{padding:4px 10px}
+ .atlas-page.presentation .map-card #map-subtitle{display:none}
+ .atlas-page.presentation .map-legend{max-height:30px;overflow:auto}
+}

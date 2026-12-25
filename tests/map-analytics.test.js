@@ -29,3 +29,13 @@ test('compact transfer preserves votes, TPS and candidate metadata',()=>{
   assert.deepEqual(M.summarize(M.decodeGeography(compact,catalog)),M.summarize(records));
   assert.throws(()=>M.decodeGeography([['X','Y',1,[[1,0]]]],catalog),/Incomplete/);
 });
+
+test('party identities and candidate shades use KPU party numbers',()=>{
+  assert.equal(M.partyColor(14),'#2166c2');
+  assert.equal(M.partyColor(8),'#f36b16');
+  assert.equal(M.partyColor(24),'#98722b');
+  assert.equal(M.candidateShade(14,1),M.partyColor(14));
+  assert.notEqual(M.candidateShade(14,2),M.partyColor(14));
+  assert.notEqual(M.partyColor(12),M.partyColor(14));
+  assert.equal(M.partyColor(999),'#64748b');
+});

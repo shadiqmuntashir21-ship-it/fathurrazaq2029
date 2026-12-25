@@ -15,7 +15,7 @@ module.exports=async function(req,res){
   if(req.method!=='GET')return res.status(405).json({error:'Metode tidak tersedia'});
   const {mode='datasets',region,district,village,tps}=req.query;
   let table, params;
-  if(mode==='datasets'){table='dpr2024_datasets';params={select:'region_code,region_name,source_filename,source_note',order:'region_name'};}
+  if(mode==='datasets'){table='dpr2024_datasets';params={select:'region_code,region_name,source_filename,source_note,imported_at',order:'region_name'};}
   else if(mode==='catalog'){table='dpr2024_candidates';params={select:'candidate_id,party_number,party,candidate_number,name',order:'party_number,candidate_number',limit:'500'};}
   else if((mode==='geography'||mode==='geography_compact')&&typeof region==='string'&&REGION.test(region)){table='rpc/dpr2024_geography';params={p_region:region};}
   else if(mode==='locations'&&typeof region==='string'&&REGION.test(region)){table='dpr2024_locations';params={select:'district,village,tps_count,candidate_votes_total',region_code:'eq.'+region,order:'district,village',limit:'1000'};}

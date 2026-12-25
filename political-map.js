@@ -3,7 +3,6 @@ const M=MapAnalytics, metricControl=$('history-metric'), partyControl=$('history
 const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0}), pct=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
 const neutral='#9ca8b8', zeroColor='#eef4fb', tie='#475569', scale=['#dbeafe','#93c5fd','#3b82f6','#1e40af'];
 const datasets=new Map(), aggregates=new Map();
-let strengthBase=null;
 let catalog=[],loaded=false,failures=0,loading=false, snapshotTried=false, snapshotDate='', expectedRegions=0;
 const key=(region,district='',village='')=>[region,district,village].map(M.normalize).join('|');
 function indexDataset(ds,records){
@@ -26,40 +25,20 @@ function stats(name){
 function scopeDataset(){return datasets.get(M.normalize(activeRegion||selected));}
 function mode(){return metricControl.value;}
 function category(){return ['party_leader','candidate_leader'].includes(mode());}
-function percent(){return ['strength','share','margin','party_margin','candidate_share','party_share'].includes(mode());}
+function percent(){return ['share','margin','party_margin','candidate_share','party_share'].includes(mode());}
 function filterLabel(){
   const c=catalog.find(c=>String(c.candidate_id)===candidateControl.value);
   const p=catalog.find(c=>String(c.party_number)===partyControl.value);
   return c?.name||(p?'Caleg '+p.party:'Seluruh caleg');
 }
 function metricLabel(){
-  return ({strength:'Zona relatif · '+filterLabel(),party_leader:'Partai dengan akumulasi suara caleg tertinggi',candidate_leader:'Caleg suara pribadi tertinggi',share:'Persentase suara · '+filterLabel(),party_margin:'Selisih dua partai teratas (% suara pribadi)',candidate_share:'Persentase caleg teratas',party_share:'Persentase partai teratas (akumulasi caleg)',margin:'Selisih dua caleg teratas (% suara pribadi)',tps_count:'Jumlah TPS',candidate_votes_total:'Suara pribadi · '+filterLabel()})[mode()];
+  return ({party_leader:'Partai dengan akumulasi suara caleg tertinggi',candidate_leader:'Caleg suara pribadi tertinggi',share:'Persentase suara · '+filterLabel(),party_margin:'Selisih dua partai teratas (% suara pribadi)',candidate_share:'Persentase caleg teratas',party_share:'Persentase partai teratas (akumulasi caleg)',margin:'Selisih dua caleg teratas (% suara pribadi)',tps_count:'Jumlah TPS',candidate_votes_total:'Suara pribadi · '+filterLabel()})[mode()];
 }
-function shareOf(s){
-  if(!s?.total)return null;
-  if(partyControl.value||candidateControl.value)return M.filtered(s,partyControl.value,candidateControl.value)/s.total;
-  return (M.leader(s.candidates)?.entry.votes||0)/s.total;
-}
-function computeStrengthBase(){
-  let total=0;const votes=new Map();
-  for(const row of rows){const s=stats(row.name);if(!s)continue;total+=s.total;
-    for(const c of s.candidates)votes.set(c.id,(votes.get(c.id)||0)+c.votes);
-  }
-  if(!total)return null;
-  if(partyControl.value||candidateControl.value){
-    const selected=rows.reduce((n,r)=>n+M.filtered(stats(r.name),partyControl.value,candidateControl.value),0);
-    return selected/total;
-  }
-  return Math.max(0,...votes.values())/total;
-}
-function value(s){
-  if(mode()==='strength'){const share=shareOf(s);return share===null||!strengthBase?null:100*share/strengthBase;}
-  return M.metric(s,mode(),partyControl.value,candidateControl.value);
-}
+function value(s){return M.metric(s,mode(),partyControl.value,candidateControl.value)}
 function label(v){
   if(v===null)return mode()==='share'&&!partyControl.value&&!candidateControl.value?'Pilih partai atau caleg':'Data belum tersedia';
   if(category())return v.tied?'Seri · '+fmt(v.entry.votes)+' suara':v.entry.name+' · '+fmt(v.entry.votes)+' suara';
-  return mode()==='strength'?pct(v)+' dari acuan':percent()?pct(v):fmt(v)+(mode()==='tps_count'?' TPS':' suara');
+  return percent()?pct(v):fmt(v)+(mode()==='tps_count'?' TPS':' suara');
 }
 function candidateColor(id){
   const c=catalog.find(c=>String(c.candidate_id)===String(id));
@@ -86,14 +65,13 @@ function paint(){
   historyTab.classList.toggle('active',active);
   historyTab.setAttribute('aria-pressed',String(active));
   metricControl.disabled=!active||!loaded;
-  const filters=active&&loaded&&['strength','candidate_votes_total','share'].includes(mode());
+  const filters=active&&loaded&&['candidate_votes_total','share'].includes(mode());
   partyControl.disabled=candidateControl.disabled=!filters;
-  if(mode()==='strength')strengthBase=computeStrengthBase();
   const visible=rows.map(r=>({name:r.name,value:value(stats(r.name))})), lookup=new Map(visible.map(r=>[r.name,r.value])), bins=scaleConfig(visible.map(r=>r.value));
   const keys=new Map();
   for(const p of svg.querySelectorAll('path[data-name]')){
     const v=lookup.get(p.dataset.name)??null;
-    const color=mode()==='strength'?(v===null?neutral:v>=120?'#2b9361':v>=80?'#e0b43c':'#c95750'):category()?categoricalColor(v):numericColor(v,bins);
+    const color=category()?categoricalColor(v):numericColor(v,bins);
     p.style.fill=active?color:'';
     p.classList.toggle('history-path',active);
     p.classList.toggle('history-missing',active&&v===null);
@@ -106,9 +84,7 @@ function paint(){
   if(!active)return;
   frame.dataset.mode='history';
   const items=[];
-  if(mode()==='strength'){
-    items.push(legendItem('Kuat ≥120% acuan','#2b9361'),legendItem('Menengah 80–<120%','#e0b43c'),legendItem('Lemah <80%','#c95750'));
-  }else if(category()){
+  if(category()){
     for(const [name,color] of keys)items.push(legendItem(name,color));
   }else if(visible.some(r=>r.value!==null)){
     let start=0;
@@ -172,7 +148,6 @@ function detailPanel(){
   const current=el('div','','analysis-current');
   current.append(el('small',metricLabel()),el('strong',label(value(s))));
   box.append(current);
-  if(mode()==='strength')box.append(el('p','Zona membandingkan pangsa suara pilihan dengan pangsa pada lingkup peta. Tanpa pilihan digunakan pangsa caleg teratas.','h-scope-note'));
   const winner=M.leader(s.candidates);
   if(winner){
     const leader=el('div','','h-top-candidate');
@@ -213,12 +188,6 @@ function detailPanel(){
     const link=el('a','Telusuri data per TPS →','h-detail-link');link.href='/tps.html?'+params;box.append(link);
     if(ds.imported_at)box.append(el('p','Sinkronisasi data · '+new Date(ds.imported_at).toLocaleDateString('id-ID',{timeZone:'Asia/Makassar'}),'h-scope-note'));
     box.append(el('p','Sumber: '+ds.source_filename+(ds.source_note?' · '+ds.source_note:''),'h-scope-note'));
-  }
-  if(ds){
-    const q=new URLSearchParams({region:ds.region_code});
-    if(activeRegion)q.set('district',activeDistrict||selected);
-    if(activeDistrict)q.set('village',selected);
-    const focus=el('a','Buka profil wilayah →','ws-button');focus.href='/fokus.html?'+q;box.append(focus);
   }
   box.append(el('p','Akumulasi partai hanya suara pribadi caleg, bukan total resmi suara partai. Persentase bukan tingkat partisipasi pemilih.','h-scope-note'));
   detail.append(box);

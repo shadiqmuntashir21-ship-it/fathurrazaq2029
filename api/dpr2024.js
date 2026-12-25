@@ -21,13 +21,6 @@ module.exports=async function(req,res){
   else if(mode==='locations'&&typeof region==='string'&&REGION.test(region)){table='dpr2024_locations';params={select:'district,village,tps_count,candidate_votes_total',region_code:'eq.'+region,order:'district,village',limit:'1000'};}
   else if(mode==='stations'&&typeof region==='string'&&REGION.test(region)&&typeof district==='string'&&NAME.test(district)&&typeof village==='string'&&NAME.test(village)){table='dpr2024_tps';params={select:'tps_code,tps_number,source_page,candidate_votes_total',region_code:'eq.'+region,district:'eq.'+district,village:'eq.'+village,order:'tps_number',limit:'1000'};}
   else if(mode==='station'&&typeof tps==='string'&&TPS.test(tps)){table='dpr2024_tps';params={select:'tps_code,tps_number,region_code,district,village',tps_code:'eq.'+tps,limit:'1'};}
-  else if(mode==='votes_batch'&&typeof req.query.codes==='string'){
-    const codes=req.query.codes.split(','),offset=Number(req.query.offset||0);
-    if(!codes.length||codes.length>50||new Set(codes).size!==codes.length||codes.some(c=>!TPS.test(c))||
-       !Number.isInteger(offset)||offset<0||offset>10000)return res.status(400).json({error:'Batch TPS tidak valid'});
-    table='dpr2024_votes';params={select:'tps_code,candidate_id,votes',tps_code:'in.('+codes.join(',')+')',
-      order:'tps_code,candidate_id',limit:'1000',offset:String(offset)};
-  }
   else if(mode==='results'&&typeof tps==='string'&&TPS.test(tps)){table='dpr2024_votes';params={select:'candidate_id,votes,dpr2024_candidates(party_number,party,candidate_number,name)',tps_code:'eq.'+tps,order:'candidate_id',limit:'1000'};}
   else return res.status(400).json({error:'Parameter tidak valid'});
   const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_PUBLISHABLE_KEY;

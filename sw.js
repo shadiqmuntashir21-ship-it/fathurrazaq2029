@@ -1,8 +1,8 @@
 'use strict';
 // Network-first documents/code avoid stale releases. Public static snapshots
 // and reference geometry may be reused offline; live database APIs never cached.
-const CACHE='fathurrazaq-atlas-v20261224-ui1';
-const SHELL=['/','/ringkasan.html','/hasil-provinsi.html','/tps.html','/pemilu.html','/styles.css','/premium.css','/election-map.css','/political-map.css','/historis.css','/tps.css','/app.js','/dashboard.js','/map-analytics.js','/political-map.js','/atlas-ui.js','/premium.js','/overview.js','/tps.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png','/data/history-snapshot-20261224.json','/data/atlas-search.json','/data/geo/sulteng-kabkota.json','/data/hasil-dpr-provinsi-2024.json'];
+const CACHE='fathurrazaq-atlas-v20261225-studio1';
+const SHELL=['/atlas-studio.css','/atlas-studio.js','/images/fathurrazaq-portrait.webp','/','/ringkasan.html','/hasil-provinsi.html','/tps.html','/pemilu.html','/styles.css','/premium.css','/election-map.css','/political-map.css','/historis.css','/tps.css','/app.js','/dashboard.js','/map-analytics.js','/political-map.js','/atlas-ui.js','/premium.js','/overview.js','/tps.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png','/data/history-snapshot-20261224.json','/data/atlas-search.json','/data/geo/sulteng-kabkota.json','/data/hasil-dpr-provinsi-2024.json'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('fathurrazaq-atlas-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',event=>{
@@ -23,3 +23,4 @@ self.addEventListener('fetch',event=>{
   }
  })());
 });
+

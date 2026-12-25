@@ -1,0 +1,19 @@
+/* Atlas motion & design tokens — additive layer. Consistent durations/easing. */
+:root{--navy:#091e37;--royal:#2879d8;--sky:#59b6fa;--silver:#f4f7fb;--ease:cubic-bezier(.22,.61,.36,1);--dur-1:140ms;--dur-2:240ms;--dur-3:520ms;--shadow-soft:0 10px 30px rgba(9,30,55,.12)}
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:8px}
+button,.hero-action,.studio-nav a{transition:transform var(--dur-1) var(--ease),background-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease),opacity var(--dur-2) var(--ease)}
+button:active,.hero-action:active{transform:scale(.97)}
+.hero-action:hover{transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.hero-photo img{will-change:transform;transform:translate3d(0,var(--hero-shift,0px),0)}
+.hero-content>*{animation:am-rise var(--dur-3) var(--ease) both}
+.hero-content>:nth-child(2){animation-delay:80ms}.hero-content>:nth-child(3){animation-delay:160ms}.hero-content>:nth-child(4){animation-delay:240ms}
+.hero-photo{animation:am-fade 900ms var(--ease) both}
+.am-reveal{opacity:0;transform:translateY(14px);transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease)}
+.am-reveal.am-in{opacity:1;transform:none}
+.coverage-strip strong[data-loading]{color:transparent;border-radius:6px;background:linear-gradient(90deg,rgba(89,182,250,.12),rgba(89,182,250,.32),rgba(89,182,250,.12));background-size:200% 100%;animation:am-shimmer 1.2s linear infinite;display:inline-block;min-width:4ch}
+.coverage-strip strong{font-variant-numeric:tabular-nums}
+.page-leaving body{opacity:.0;transition:opacity var(--dur-2) var(--ease)}
+@keyframes am-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes am-fade{from{opacity:0}to{opacity:1}}
+@keyframes am-shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.am-reveal{opacity:1;transform:none}.hero-photo img{transform:none!important}}

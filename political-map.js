@@ -25,18 +25,18 @@ function stats(name){
 function scopeDataset(){return datasets.get(M.normalize(activeRegion||selected));}
 function mode(){return metricControl.value;}
 function category(){return ['party_leader','candidate_leader'].includes(mode());}
-function percent(){return ['share','margin'].includes(mode());}
+function percent(){return ['share','margin','party_margin','candidate_share','party_share'].includes(mode());}
 function filterLabel(){
   const c=catalog.find(c=>String(c.candidate_id)===candidateControl.value);
   const p=catalog.find(c=>String(c.party_number)===partyControl.value);
   return c?.name||(p?'Caleg '+p.party:'Seluruh caleg');
 }
 function metricLabel(){
-  return ({party_leader:'Partai dengan akumulasi suara caleg tertinggi',candidate_leader:'Caleg suara pribadi tertinggi',share:'Persentase suara · '+filterLabel(),margin:'Selisih dua caleg teratas (% suara pribadi)',tps_count:'Jumlah TPS',candidate_votes_total:'Suara pribadi · '+filterLabel()})[mode()];
+  return ({party_leader:'Partai dengan akumulasi suara caleg tertinggi',candidate_leader:'Caleg suara pribadi tertinggi',share:'Persentase suara · '+filterLabel(),party_margin:'Selisih dua partai teratas (% suara pribadi)',candidate_share:'Persentase caleg teratas',party_share:'Persentase partai teratas (akumulasi caleg)',margin:'Selisih dua caleg teratas (% suara pribadi)',tps_count:'Jumlah TPS',candidate_votes_total:'Suara pribadi · '+filterLabel()})[mode()];
 }
 function value(s){return M.metric(s,mode(),partyControl.value,candidateControl.value)}
 function label(v){
-  if(v===null)return 'Data belum tersedia';
+  if(v===null)return mode()==='share'&&!partyControl.value&&!candidateControl.value?'Pilih partai atau caleg':'Data belum tersedia';
   if(category())return v.tied?'Seri · '+fmt(v.entry.votes)+' suara':v.entry.name+' · '+fmt(v.entry.votes)+' suara';
   return percent()?pct(v):fmt(v)+(mode()==='tps_count'?' TPS':' suara');
 }
@@ -46,7 +46,7 @@ function candidateColor(id){
 }
 function categoricalColor(v){return v===null?neutral:v.tied?tie:mode()==='party_leader'?M.partyColor(v.entry.id):candidateColor(v.entry.id);}
 function scaleConfig(values){
-  const hi=percent()?100:Math.max(0,...values.filter(v=>typeof v==='number'));
+  const hi=percent()?Math.min(100,Math.max(1,Math.ceil(Math.max(0,...values.filter(v=>typeof v==='number'))/10)*10)):Math.max(0,...values.filter(v=>typeof v==='number'));
   const bounds=Array.from({length:4},(_,i)=>percent()?hi*(i+1)/4:Math.ceil(hi*(i+1)/4));
   const candidate=catalog.find(c=>String(c.candidate_id)===candidateControl.value);
   const party=candidate?.party_number||Number(partyControl.value);
@@ -94,7 +94,7 @@ function paint(){
       start=percent()?end:end+1;
     }
   }
-  items.push(legendItem('Data tidak tersedia',neutral));
+  items.push(legendItem(mode()==='share'&&!partyControl.value&&!candidateControl.value?'Pilih partai atau caleg':'Data tidak tersedia',neutral));
   legend.replaceChildren(...items);
   $('map-status').textContent=loading?(datasets.size?'Data tersedia · menyelaraskan API ('+datasets.size+'/'+(expectedRegions||datasets.size)+')':'Memuat hasil historis…'):failures?(datasets.size?'Data terakhir tersedia'+(snapshotDate?' · '+snapshotDate:'')+' · pembaruan belum lengkap':'Data gagal dimuat · coba ulang'):metricLabel();
 }
@@ -152,6 +152,13 @@ function detailPanel(){
     if(winner.margin!==null)leader.append(el('span','Selisih peringkat 1 dan 2: '+fmt(winner.margin)+' suara ('+pct(s.total?100*winner.margin/s.total:0)+')','h-margin'));
     box.append(leader);
   }
+  const partyWinner=M.leader(s.parties);
+  if(partyWinner){
+    const facts=el('div','','h-top-candidate');
+    facts.append(el('small','Partai teratas · akumulasi caleg'),el('b',partyWinner.entry.name+(partyWinner.tied?' (seri)':'')),el('span',fmt(partyWinner.entry.votes)+' suara · '+pct(100*partyWinner.entry.votes/s.total)));
+    if(partyWinner.margin!==null)facts.append(el('span','Selisih dua teratas: '+fmt(partyWinner.margin)+' suara','h-margin'));
+    box.append(facts);
+  }
   box.append(rankChart('Caleg · suara pribadi',s.candidates,s.total,'candidate'),rankChart('Partai · akumulasi caleg',s.parties,s.total,'party'));
   const peers=rows.filter(r=>r.name!==selected&&stats(r.name));
   if(peers.length){
@@ -203,10 +210,8 @@ renderList=function(){originalList();decorateList();};
 const originalSelect=select;
 select=function(name,fromMap=false){originalSelect(name,fromMap);paint();detailPanel();};
 historyTab.onclick=()=>{mapMode='history';refresh();};
-adminTab.onclick=()=>{mapMode='admin';refresh();};
-typeTab.onclick=()=>{mapMode='type';refresh();};
 labelToggle.onchange=()=>updateMapStyle();
-metricControl.onchange=refresh;
+metricControl.onchange=()=>{if(mode()==='share'&&!partyControl.value&&!candidateControl.value){$('history-filters').classList.add('filters-open');$('filter-toggle').setAttribute('aria-expanded','true');}refresh();};
 partyControl.onchange=()=>{candidateControl.value='';updateCandidates();refresh();};
 candidateControl.onchange=refresh;
 svg.addEventListener('pointermove',e=>{
@@ -274,3 +279,4 @@ async function loadHistory(){
 }
 $('history-retry').onclick=loadHistory;
 mapMode='history';updateMapStyle();loadHistory();
+

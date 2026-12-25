@@ -345,3 +345,34 @@ body.atlas-page:not(.presentation) .hero-content h1{font-size:clamp(32px,4vw,64p
  body.atlas-page.presentation .atlas-explorer .analysis-controls{top:96px}
  body.atlas-page.presentation .atlas-explorer .map-frame #geo{inset:108px 0 39px!important;height:calc(100% - 147px)!important}
 }
+
+
+/* Consistent editorial palette, including supporting pages. */
+:root{--gold:#1765b8}
+:root[data-theme=dark]{--gold:#84c1ff}
+.support-page .eyebrow,.support-page .crumb{color:#246ba5}
+[data-theme=dark] .support-page .eyebrow,[data-theme=dark] .support-page .crumb{color:#9bcfff}
+.support-page .overview-hero{background:linear-gradient(125deg,#091d35,#17446d)}
+.support-page .overview-hero .eyebrow,.support-page .hero-stat strong{color:#9fd1ff}
+.support-page .overview-hero .button{background:#dceeff;border-color:#dceeff;color:#102e50}
+.support-page .shell main{padding-top:clamp(24px,4vw,54px)}
+.support-page .clean-header{position:static;scroll-margin-top:90px}
+.support-page .clean-header h1{overflow-wrap:anywhere}
+.support-page .overview-table td:last-child{max-width:260px;overflow-wrap:anywhere;font-size:12px}
+.historical-explorer{padding:clamp(16px,2.5vw,32px);margin-bottom:26px}
+.historical-explorer .history-scope{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:14px;font-weight:650}
+.history-scope select{width:min(100%,360px)}
+.history-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.history-totals>div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.history-totals small,.historical-rank-row small{display:block;color:var(--muted)}
+.history-totals strong{display:block;font-size:clamp(20px,2.5vw,30px);margin-top:5px}
+.history-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.history-columns h3{font-size:16px;margin:0 0 12px}
+.historical-rank-row{padding:9px 0;border-bottom:1px solid var(--line)}
+.historical-rank-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.historical-rank-title strong{white-space:nowrap}
+.historical-track{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin:7px 0 3px}
+.historical-track i{display:block;height:100%;border-radius:inherit}
+.official-heading{margin:36px 0 14px;font-size:clamp(22px,3vw,32px)}
+:root button:focus-visible,:root a:focus-visible,:root select:focus-visible,:root input:focus-visible{outline-color:#4a9be9}
+@media(max-width:760px){.history-columns{grid-template-columns:1fr}.history-totals{gap:6px}.history-totals>div{padding:9px}.history-totals small{font-size:11px}.historical-explorer .history-scope{flex-wrap:wrap}}

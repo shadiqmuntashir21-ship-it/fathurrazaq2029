@@ -4,10 +4,10 @@ const MapAnalytics = (() => {
   const normalize = v => String(v || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/^(kabupaten|kab\.?|kota)\s+/,'').replace(/[^a-z0-9]/g,'');
   // Map colors approximate party identities. IDs follow KPU party numbers.
   const colors = Object.freeze({
-    1:'#16834b', 2:'#a51e2c', 3:'#dc2626', 4:'#e6b800',
+    1:'#16834b', 2:'#a52a37', 3:'#e12229', 4:'#e6b800',
     5:'#173d78', 6:'#e97816', 7:'#168fbd', 8:'#f36b16',
-    9:'#b91c1c', 10:'#b42332', 11:'#c59319', 12:'#23a5dc',
-    13:'#17764b', 14:'#2166c2', 15:'#db2852', 16:'#285aa5',
+    9:'#b91c1c', 10:'#b42332', 11:'#c59319', 12:'#20a8df',
+    13:'#17764b', 14:'#2369c9', 15:'#db2852', 16:'#285aa5',
     17:'#178046', 24:'#98722b'
   });
   const partyColor = id => colors[Number(id)] || '#64748b';
@@ -47,8 +47,9 @@ const MapAnalytics = (() => {
     if(!s) return null;
     const n=filtered(s,party,candidate);
     if(mode==='tps_count') return s.tps;
-    if(mode==='share') return s.total?100*n/s.total:null;
-    if(mode==='margin') {const l=leader(s.candidates); return l&&l.margin!==null&&s.total?100*l.margin/s.total:null;}
+    if(mode==='share') return s.total&&(party||candidate)?100*n/s.total:null;
+    if(mode==='margin'||mode==='party_margin') {const l=leader(mode==='margin'?s.candidates:s.parties); return l&&l.margin!==null&&s.total?100*l.margin/s.total:null;}
+    if(mode==='candidate_share'||mode==='party_share'){const l=leader(mode==='candidate_share'?s.candidates:s.parties);return l&&s.total?100*l.entry.votes/s.total:null;}
     if(mode==='party_leader') return leader(s.parties);
     if(mode==='candidate_leader') return leader(s.candidates);
     return n;
@@ -70,3 +71,4 @@ const MapAnalytics = (() => {
   return {normalize,partyColor,tint,candidateShade,summarize,leader,filtered,metric,decodeGeography};
 })();
 if(typeof module!=='undefined') module.exports=MapAnalytics;
+

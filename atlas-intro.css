@@ -1,0 +1,34 @@
+/* Opening screen for the atlas. */
+.intro-enabled,.intro-enabled body{overflow:hidden}
+.atlas-intro{display:none}
+.intro-enabled .atlas-intro{position:fixed;inset:0;z-index:10000;display:grid;grid-template-rows:auto 1fr auto;overflow:auto;isolation:isolate;min-height:100dvh;padding:clamp(18px,3.5vw,54px);color:#f5f9ff;background:#081a32;animation:intro-surface-in .55s ease both}
+.atlas-intro *{box-sizing:border-box}
+.intro-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 36%,#3177c777 0%,transparent 48%),radial-gradient(ellipse at 12% 90%,#123e78 0%,transparent 46%),linear-gradient(145deg,#09182e,#102c50 58%,#08182e)}
+.intro-atmosphere:before{content:"";position:absolute;left:50%;top:43%;width:min(76vw,850px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:repeating-radial-gradient(ellipse at center,transparent 0 48px,#a4d8ff13 49px 50px,transparent 51px 72px);mask-image:radial-gradient(ellipse,#000 28%,transparent 72%)}
+.intro-atmosphere:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07172c 0%,transparent 30%);pointer-events:none}
+.intro-header,.intro-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.intro-brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:750;letter-spacing:.09em;color:#f4f8ff}
+.intro-brand small{display:block;font-size:9px;letter-spacing:.23em;font-weight:600;color:#a9c9ed;margin-top:2px}
+.intro-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:linear-gradient(140deg,#68b5ff,#2464c7);color:white;font-size:24px;letter-spacing:0;box-shadow:0 6px 20px #00152d55}
+.atlas-intro button{font:inherit;cursor:pointer}
+.atlas-intro .intro-skip{color:#d9e8fa;background:#ffffff0d;border:1px solid #b7dcff36;border-radius:999px;padding:10px 17px;font-size:13px;min-height:40px;transition:background .25s,border-color .25s}
+.atlas-intro .intro-skip:hover{background:#ffffff1c;border-color:#b7dcff80}
+.intro-center{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,1000px);padding:8px 0 18px}
+.intro-portrait{position:relative;width:clamp(210px,36vh,440px);width:min(52vw,clamp(210px,36vh,440px));aspect-ratio:628/768;flex:none;filter:drop-shadow(0 14px 32px #07162a55);animation:intro-portrait-in .95s cubic-bezier(.16,1,.3,1) both}
+.intro-portrait img{display:block;width:100%;height:100%;object-fit:cover;clip-path:ellipse(61% 50% at 50% 50%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000b 84%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000b 84%,transparent 100%)}
+.intro-copy{position:relative;margin-top:clamp(-35px,-3vh,-15px);animation:intro-copy-in .8s .12s cubic-bezier(.16,1,.3,1) both}
+.intro-copy .intro-kicker{font-size:clamp(9px,1.1vw,12px);font-weight:700;letter-spacing:.22em;color:#a5ceff;margin:0 0 9px}
+.intro-copy h1{color:#fff;font-size:clamp(34px,5.5vw,82px);line-height:1.03;letter-spacing:-.055em;font-weight:650;margin:0;text-wrap:balance}
+.intro-copy .intro-subtitle{font-size:clamp(14px,1.5vw,18px);color:#c4d7ec;margin:13px 0 20px;line-height:1.5}
+.atlas-intro .intro-enter{border:1px solid #83beff55;border-radius:999px;background:linear-gradient(135deg,#388cf0,#2262c1);color:white;min-height:48px;padding:0 23px;font-size:15px;font-weight:650;box-shadow:0 8px 28px #1678ef45;display:inline-flex;gap:14px;align-items:center;transition:transform .25s,box-shadow .25s}
+.atlas-intro .intro-enter:hover{transform:translateY(-3px);box-shadow:0 12px 32px #1678ef66}
+.atlas-intro :focus-visible,.intro-reopen:focus-visible{outline:2px solid #93caff;outline-offset:4px}
+.intro-footer{color:#9fb7d3;font-size:12px;letter-spacing:.04em}
+.intro-reopen{white-space:nowrap}
+#geo path[data-name]{transition:fill .28s ease,stroke .2s ease,opacity .25s ease}
+@keyframes intro-surface-in{from{opacity:0}to{opacity:1}}
+@keyframes intro-portrait-in{from{opacity:0;transform:translateY(15px) scale(.97);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 14px 32px #07162a55)}}
+@keyframes intro-copy-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.intro-header .intro-skip{padding:8px 12px;font-size:11px}.intro-footer{font-size:10px}.intro-center{padding:12px 0}.intro-copy h1{font-size:clamp(32px,9vw,48px)}.intro-reopen{display:inline-flex;font-size:11px;padding:5px 8px;min-height:32px}}
+@media(max-height:550px) and (min-width:601px){.intro-portrait{width:clamp(125px,30vh,200px)}.intro-copy h1{font-size:clamp(30px,5vw,55px)}.intro-copy .intro-subtitle{margin:6px 0 10px}.intro-center{padding:2px 0}.atlas-intro .intro-enter{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.atlas-intro,.intro-portrait,.intro-copy{animation:none!important}#geo path[data-name],.atlas-intro button{transition:none!important}}

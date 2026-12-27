@@ -542,3 +542,6 @@ body.atlas-page:not(.presentation) .hero-content h1{font-size:clamp(32px,4vw,64p
  .support-page .tps-tablewrap td[colspan]{grid-area:1/1/3/-1;text-align:center;padding:10px;font-weight:400;font-size:14px;color:var(--muted)}
  .support-page .tps-tablewrap td[colspan]::before{content:none}
 }
+
+/* Allow the full brand name to wrap rather than overflow on narrow screens. */
+@media (max-width: 850px){.studio-brand{min-width:0;flex-shrink:1;white-space:normal}.studio-brand .studio-mark{flex:none}}

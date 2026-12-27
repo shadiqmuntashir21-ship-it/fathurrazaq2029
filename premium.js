@@ -19,7 +19,7 @@
   let dialog=document.getElementById('install-help');
   if(!dialog){
    dialog=document.createElement('dialog');dialog.id='install-help';dialog.className='install-help';dialog.setAttribute('aria-labelledby','install-help-title');
-   dialog.innerHTML='<div class="install-heading"><img src="/icons/icon-192.png" width="52" height="52" alt=""><div><h2 id="install-help-title">Pasang Fathurrazaq</h2><p>Buka Atlas seperti aplikasi.</p></div></div><div class="install-steps"><p><strong>iPhone / iPad</strong><br>Buka di Safari, ketuk Bagikan, lalu Tambahkan ke Layar Utama.</p><p><strong>Android</strong><br>Buka di Chrome, pilih menu ⋮, lalu Instal aplikasi atau Tambahkan ke layar utama.</p><p><strong>Laptop / desktop</strong><br>Buka di Chrome atau Edge, pilih ikon instal di bilah alamat atau menu Aplikasi jika tersedia.</p></div><button type="button" class="install-close">Mengerti</button>';
+   dialog.innerHTML='<div class="install-heading"><img src="/icons/icon-192.png" width="52" height="52" alt=""><div><h2 id="install-help-title">Pasang Fathur Razaq</h2><p>Buka Atlas seperti aplikasi.</p></div></div><div class="install-steps"><p><strong>iPhone / iPad</strong><br>Buka di Safari, ketuk Bagikan, lalu Tambahkan ke Layar Utama.</p><p><strong>Android</strong><br>Buka di Chrome, pilih menu ⋮, lalu Instal aplikasi atau Tambahkan ke layar utama.</p><p><strong>Laptop / desktop</strong><br>Buka di Chrome atau Edge, pilih ikon instal di bilah alamat atau menu Aplikasi jika tersedia.</p></div><button type="button" class="install-close">Mengerti</button>';
    dialog.querySelector('button').addEventListener('click',()=>dialog.close());document.body.append(dialog);
   }
   if(!dialog.open)dialog.showModal();
